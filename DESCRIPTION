@@ -1,7 +1,7 @@
 Package: occTest
-Title: Characterizing and Filtering Species Occurrence Data 
-Version: 0.1.2
-Authors@R: c(person(given = "Josep M", family = "Serra-Diaz", email = "pep.agroparistech@gmail.com",
+Title: Characterizing and Filtering Species Occurrence Data
+Version: 2.0.0
+Authors@R: c(person(given = "Josep M", family = "Serra-Diaz", email = "pep.serra.diaz@csic.es",
                     role = c("aut", "cre")),
              person(given = "Cory", family = "Merow", role = c("aut","ctb"), 
              comment = "Cory co-developped the structure for testing blocks"),
@@ -12,14 +12,18 @@ Authors@R: c(person(given = "Josep M", family = "Serra-Diaz", email = "pep.agrop
              person(given = "Brian", family = "Maitner", role = c("aut","ctb"), 
              comment = "Brian developped and incorporated centroid and GNRS analysis")
              )
-Description: Perform multiple tests for potential errors in species occurrence data and filter, and filter data according to users specifications.
+Description: Performs multiple tests for potential errors in species occurrence data
+    and filters records according to user specifications. Tests are organized
+    hierarchically in phases, blocks, types and methods, covering geographic,
+    environmental, human influence and temporal dimensions, and are summarized
+    in scores to support consensus-based filtering. The workflow is described in
+    Serra-Diaz et al. (2024) <doi:10.1111/geb.13847>.
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
 RoxygenNote: 7.3.2
 VignetteBuilder: knitr
-Date: 2023-09-13
-Depends: R (>= 3.5.0)
+Date: 2026-12-11
+Depends: R (>= 4.1.0)
 Imports:
     adehabitatHR,
     alphahull,
@@ -29,6 +33,7 @@ Imports:
     dplyr,
     DT,
     elevatr,
+    geosphere,
     EnvStats,
     ggplot2,
     graphics,
@@ -38,6 +43,7 @@ Imports:
     methods,
     Matrix,
     outliers,
+    parallel,
     pingr,
     plyr,
     randomForest,
@@ -48,26 +54,18 @@ Imports:
     rnaturalearth,
     rnaturalearthdata,
     sf,
+    stats,
     stringr,
     terra,
     tibble,
     tictoc,
-    tidyr,
     utf8,
-    utils,
+    utils
 Suggests:
-    GNRS,
     testthat (>= 3.0.0),
     withr,
     knitr,
     rmarkdown,
-    rworldmap,
-    cleangeo,
-    geosphere,
-    parallelsugar,
-    assertthat,
     geodata,
-    piggyback,
-    tidyverse
-Additional_repositories: https://pepbioalerts.github.io/drat
+    piggyback
 Config/testthat/edition: 3

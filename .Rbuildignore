@@ -7,3 +7,5 @@
 ^Genus_species$
 ^spatialData$
 ^\.claude$
+^cran-comments\.md$
+^CRAN-SUBMISSION$

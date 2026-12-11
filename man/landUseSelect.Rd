@@ -45,21 +45,21 @@ a \emph{data.frame} with the results of the tests
 Selection of records within a specified land use
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 raster_landUse <- terra::rast(xmin=min(occ$MAPX)-1,
                               xmax=max(occ$MAPX)+1,
                               ymin=min(occ$MAPY)-1,
-                              #' ymax=max(occ$MAPY)+1,
+                              ymax=max(occ$MAPY)+1,
                               crs="EPSG:4326")
-terra::values(raster_landUse) <- c(rep (1,terra::ncell(raster_landUse)/2),
-                                   rep (2,terra::ncell(raster_landUse)/2))
-landUseSelect(df=occ,xf = 'MAPX',yf = 'MAPY',ras.landUse = raster_landUse,.landUseCodes = 1)                                                  
-}
+terra::values(raster_landUse) <- rep (c(1,2), length.out = terra::ncell(raster_landUse))
+landUseSelect(df=occ,xf = 'MAPX',yf = 'MAPY',ras.landUse = raster_landUse,.landUseCodes = 1)
 
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{internal}

@@ -30,6 +30,6 @@ ds <- data.frame (x=c(runif (n = 100),NA),y=c(runif (n = 100),1000))
 filterMissing(ds,xf='x',yf='y')
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{internal}

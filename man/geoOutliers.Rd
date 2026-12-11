@@ -55,18 +55,20 @@ Methods implented are 'alphaHull', detecting species outside an alphaHull level 
 'grubbs' implements Grubbs test to find spatial outliers. See ?findSpatialOutliers for details \cr
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
-occ <- occ[,c('MAPX','MAPY')]
-occ <- occ[stats::complete.cases(occ),]
-geoOutliers(df=occ,xf = 'MAPX',yf = 'MAPY',.alpha.parameter = 2)
-}
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
+#all methods except 'quantSamplingCorrected', which queries GBIF
+geoOutliers(df=occ,xf = 'MAPX',yf = 'MAPY',.alpha.parameter = 2,
+            method = c('alphaHull','distance','median','grubbs','dixon','rosner','mcp'),
+            .points.crs = sf::st_crs(4326))
 }
 \seealso{
 getPointsOutAlphaHull, \link[CoordinateCleaner]{cc_outl}, findSpatialOutliers
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr), Cory Merow (cmerow@gmail.com)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es), Cory Merow (cmerow@gmail.com)
 }
 \keyword{internal}

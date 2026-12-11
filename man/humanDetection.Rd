@@ -54,10 +54,11 @@ Current implemented methods are: \cr
 'urban' using a layer of urban areas. Method implemented in CoordinateCleaner package.
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ_species_example <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
-occ <- occ_species_example[1:50,c('MAPX','MAPY','COUNTRYRECORD')]
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 raster_humanImpact <- terra::rast(xmin=min(occ$MAPX)-1,
                                   xmax=max(occ$MAPX)+1,
                                   ymin=min(occ$MAPY)-1,
@@ -66,8 +67,9 @@ raster_humanImpact <- terra::rast(xmin=min(occ$MAPX)-1,
 set.seed(33)
 terra::values(raster_humanImpact) <- round(runif(terra::ncell(raster_humanImpact),
                                                  min = 0,max=100),digits = 0)
-humanDetection(df=occ, xf='MAPX',yf = 'MAPY',ras.hii = raster_humanImpact,.th.human.influence = 50)
-}
+#'hii' uses the raster provided ('urban' downloads urban areas if not provided)
+humanDetection(df=occ, xf='MAPX',yf = 'MAPY',method = 'hii',
+               ras.hii = raster_humanImpact,.th.human.influence = 50)
 }
 \seealso{
 \link[CoordinateCleaner]{cc_urb} for CoordinateCleaner functions
@@ -82,7 +84,7 @@ Other analysis:
 \code{\link{timeAccuracy}()}
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr). A Zizka (CoordinateCleaner functions)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es). A Zizka (CoordinateCleaner functions)
 }
 \concept{analysis}
 \keyword{internal}

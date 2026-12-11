@@ -53,7 +53,7 @@ polygon is clipped to the coastline, using the dataset
 provided with this package.
 }
 \seealso{
-Alpha hulls are created with \code{\link{ahull}}.
+Alpha hulls are created with \code{\link[alphahull]{ahull}}.
 }
 \author{
 Pascal Title (original version), Josep M Serra-Diaz (modifs)

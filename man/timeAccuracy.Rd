@@ -45,15 +45,10 @@ Current implmented methods are:
 'outDateRange' : tests for dates within the iniTime and endTime interval.
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
 occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
 timeAccuracy(df = occ,tf = 'DATE',
-          iniTime = '2015-01-04',endTime = '2023-01-04')
-#see examples in vignetteXtra-occTest
-#library devtools()
-#install_github ('vignetteXtra-occTest')
-}
+             iniTime = '2015-01-04',endTime = '2023-01-04')
 }
 \seealso{
 Other analysis: 
@@ -66,7 +61,7 @@ Other analysis:
 \code{\link{humanDetection}()}
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \concept{analysis}
 \keyword{Analysis}

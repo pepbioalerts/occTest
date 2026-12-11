@@ -14,18 +14,12 @@
 #' @note The majority of function parameters can be adjusted but we  provide default values. \cr 
 #' We recommend those default values if the user is to use the geospatial data included in the package.\cr
 #' but this automatic implementation (occTest + occFilter) missses some analysis to increase speed.
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
-#' @examples \dontrun{
-#' ### THIS IS A CUT DOWN  EXAMPLE 
-#' ### visit vignetteXtra-occTest for more info
-#' #load environmental SpatRaster
-#' library (sf)
-#' library (occTest)
-#' #load occurrence data
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
+#' @examples
+#' \dontrun{
+#' #requires internet: downloads the default spatial data (land polygons, ~3 MB)
 #' occData <- read.csv (system.file('ext/exampleOccData.csv',package = 'occTest'))
-#' #load environmental SpatRaster
 #' renv <- terra::rast (system.file('ext/AllEnv.tif',package = 'occTest'))
-#' #run occSimpFilter
 #' out = occSimpFilter (spOcc=occData,
 #'                      env=renv,
 #'                      x='MAPX',y='MAPY')
@@ -44,10 +38,14 @@ occSimpFilter = function(spOcc,env,speciesName='My species',x='x',y='y',
   
   #run test functions 
   #output is a list of 2 data.frames (the full and  the short, we continue with the full, see below)
+  #(occTest 2.0) bug fix: only tableSettings were passed, so the minimal (faster) analysis settings
+  #(occTest 2.0) were ignored and occTest used defaultSettings. Now all minimal settings are passed
   output =  occTest(sp.name = speciesName,
-                            sp.table = spOcc, 
+                            sp.table = spOcc,
                             r.env = env,
-                            tableSettings =mySettings$tableSettings)
+                            tableSettings =mySettings$tableSettings,
+                            analysisSettings = mySettings$analysisSettings,
+                            writeoutSettings = mySettings$writeoutSettings)
   
   #select records
   output2 = occFilter(df = output,errorAcceptance = classification)

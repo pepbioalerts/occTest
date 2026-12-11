@@ -48,21 +48,14 @@ but this automatic implementation (occTest + occFilter) missses some analysis to
 }
 \examples{
 \dontrun{
-### THIS IS A CUT DOWN  EXAMPLE 
-### visit vignetteXtra-occTest for more info
-#load environmental SpatRaster
-library (sf)
-library (occTest)
-#load occurrence data
+#requires internet: downloads the default spatial data (land polygons, ~3 MB)
 occData <- read.csv (system.file('ext/exampleOccData.csv',package = 'occTest'))
-#load environmental SpatRaster
 renv <- terra::rast (system.file('ext/AllEnv.tif',package = 'occTest'))
-#run occSimpFilter
 out = occSimpFilter (spOcc=occData,
                      env=renv,
                      x='MAPX',y='MAPY')
 }
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }

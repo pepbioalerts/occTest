@@ -51,22 +51,22 @@ Implemented methods are :\cr
 Regardless of the method, the function already tests for missing environmental variables and it outputs the result in the output data.frame
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
-occ <- occ[,c('MAPX','MAPY')]
-occ <- occ[stats::complete.cases(occ),]
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 env <- terra::rast(system.file('ext/AllEnv.tif',package='occTest'))
 envOutliers(df=occ,xf = 'MAPX',yf = 'MAPY',
             .th.perc.outenv = 0.2,
             .r.env = env,
-            .sp.name = 'MySpeciesName')
-}
+            .sp.name = 'MySpeciesName',
+            method = c('bxp','grubbs'))
 }
 \seealso{
 findEnvOutliers biogeo_outliers
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr), Cory Merow (cmerow@gmail.com). Mark Robertson (biogeo package)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es), Cory Merow (cmerow@gmail.com). Mark Robertson (biogeo package)
 }
 \keyword{internal}

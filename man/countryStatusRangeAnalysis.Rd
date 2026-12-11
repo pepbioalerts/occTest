@@ -82,7 +82,7 @@ Other analysis:
 \code{\link{timeAccuracy}()}
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \concept{analysis}
 \keyword{internal}

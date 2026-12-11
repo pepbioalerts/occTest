@@ -44,13 +44,11 @@ By default it provides rbif like column names (not fully consistent yet tho).
 Alternatively, the user can specify their own field names for the table
 }
 \examples{
-\dontrun{
 defaultTableNames <- set_tableNames()
 #only modifying the names for the coordinates
 myTable_withMyNames <- set_tableNames (x.field='x_coord',y.field = 'y_coord') 
 }
-}
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{user}

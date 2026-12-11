@@ -29,12 +29,12 @@ Filter the occurrence records according to whether they should be in land masses
 The user can define the habitat type and provide a an input landmass polygon
 }
 \examples{
-\dontrun{
-xyDF <- data.frame (x=c(0,42),y=c(0,1),Reason=NA)
-landSeaFilter(df=xyDF,xf='x',yf='y')
-}
+xyDF <- data.frame (x=c(0,2),y=c(0,42),Reason=NA)
+#land polygons provided (if NULL, high resolution land polygons are downloaded)
+land <- readRDS(system.file('ext/countries.rds',package='occTest'))
+landSeaFilter(df=xyDF,xf='x',yf='y',habPol=sf::st_as_sf(land))
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{filter}

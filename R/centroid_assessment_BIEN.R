@@ -19,12 +19,13 @@
 #' @export
 #' @examples
 #' \dontrun{
+#' # requires internet: downloads the centroid data from GitHub
 #' # Load required libraries
 #'
 #' library(occTest)
 #' library(piggyback)
 #' library(sf)
-#' library(tidyverse)
+#' library(dplyr)
 #'
 #'# Create temporary directory to store the centroid data
 #'

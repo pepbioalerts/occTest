@@ -31,7 +31,7 @@ spatial object or raster
 download from Natural Earth the country checklist
 }
 \seealso{
-\[linkrnaturalearth]{ne_download}
+\link[rnaturalearth]{ne_download}
 }
 \author{
 Andy South (southandy@gmail.com) rnaturalearth; Josep M Serra Diaz (modifs)

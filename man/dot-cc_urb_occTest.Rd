@@ -42,6 +42,6 @@ CoordinateCleaner package
 \link[CoordinateCleaner]{cc_urb}
 }
 \author{
-A Zizka (original function) Josep M Serra-Diaz (adaptation to occTest pep.serradiaz@agroparistech.fr)
+A Zizka (original function) Josep M Serra-Diaz (adaptation to occTest pep.serra.diaz@csic.es)
 }
 \keyword{internal}

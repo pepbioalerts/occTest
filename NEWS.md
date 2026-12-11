@@ -1,4 +1,4 @@
-# occTest (development version, "occTest 2.0" changes)
+# occTest 2.0.0
 
 All code changes are marked in the sources with comments containing `(occTest 2.0)`.
 
@@ -25,7 +25,23 @@ All code changes are marked in the sources with comments containing `(occTest 2.
   * removes partial files when a download fails, and gives an informative error.
 * `occTest()` and `countryStatusRangeAnalysis()` no longer change the user's `sf::sf_use_s2()` setting for the rest of the R session.
 
+## Package and documentation
+
+* Examples now run, offline where possible. `occTest()` has a runnable example on the toy data. Only `occSimpFilter()` and `centroid_assessment_BIEN()` keep `\dontrun{}`, because they download data from GitHub.
+* DESCRIPTION:
+  * removed packages that were not used (`tidyr`, `GNRS`, `rworldmap`, `cleangeo`, `assertthat`, `tidyverse`) and `parallelsugar`, which is not on CRAN;
+  * `geosphere` moved to Imports, because the default workflow uses it;
+  * the base packages `parallel` and `stats` are now declared;
+  * the description now cites the paper.
+  * requires R >= 4.1.0, since the code uses the native pipe `|>` (it declared R >= 3.5.0);
+  * the maintainer email is now pep.serra.diaz@csic.es.
+* With `doParallel = TRUE`, computations run sequentially on Windows (where forking is not available). On Linux and macOS, `mc.cores` is now respected.
+* CITATION: added the occTest paper (Serra-Diaz et al. 2024, Global Ecology and Biogeography). Page ranges are now strings; they were computed as subtractions.
+* Vignette: updated outdated text and removed a badge that pointed to another package.
+
 ## Bug fixes
+
+* `occSimpFilter()` passed only the table settings to `occTest()`, so its minimal (faster) analysis settings were ignored.
 
 * `humanDetection()`: the default human influence raster was downloaded and used even when the user provided one.
 * `occTest()`: `methodHumanDetection` was never passed to `humanDetection()`, so `'all'` was always used.

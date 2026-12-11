@@ -37,6 +37,6 @@ defaultOutput <- set_writeout()
 myTable_withMyOutput <- set_writeout(writeAllOutput=TRUE) 
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{user}

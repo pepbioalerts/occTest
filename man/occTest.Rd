@@ -77,27 +77,32 @@ $AnalysisType$_$SpecificTest$_comment: character. Shows some comments related to
 Examples: HumanDetection_HumanInfluence_value gives you the score of current human influence in the record HumanDetection_HumanInfluence_test gives you whether we consider the former value an error/bias (TRUE) or not (FALSE) HumanDetection_HumanInfluence_comment gives you a commen that give further detail on the analysis. In this case that the threshold of 45 was used for the test. HumanDetection_score summarizes all the other HumanDetection tests and outputs a value from 0 to 1. A value of 0.5 would indicate that half of the tests used indicate that is an a Human signal in the record.
 }
 \examples{
-\dontrun{
-### THIS IS A CUT DOWN  EXAMPLE 
-### visit vignetteXtra-occTest for more info
-#load environmental SpatRast
-library (sf)
-library (occTest)
-#load occurrence data
-occData <- read.csv (system.file('ext/exampleOccData.csv',package = 'occTest'))
-#load environmental SpatRast
-renv <- terra::rast (system.file('ext/AllEnv.tif',package = 'occTest'))
-#load elevation SpatRast
-dem <- terra::rast (system.file('ext/DEM.tif',package = 'occTest'))
-#load settings
-settings <- readRDS (system.file('ext/exSettings.rds',package = 'occTest'))
-settings$writeoutSettings$output.dir<-tempdir()
-#run occTest
-out = occTest(sp.name='MyFake species',
-             sp.table = occData,ntv.ctry = 'ESP',inv.ctry = 'FRA',
-             tableSettings = settings$tableSettings,
-             writeoutSettings = settings$writeoutSettings,
-             analysisSettings = settings$analysisSettings,
-             r.env = renv,r.dem=dem)
+\donttest{
+#toy example (see data-raw/make_toy.R in the source package), running offline:
+#all the spatial data needed is provided in the settings
+toyDir <- system.file('ext/toy', package = 'occTest')
+occData <- read.csv(file.path(toyDir, 'toyOcc.csv'))
+renv <- terra::rast(file.path(toyDir, 'toyEnv.tif'))
+dem <- terra::rast(file.path(toyDir, 'toyDEM.tif'))
+ctry <- readRDS(file.path(toyDir, 'toyCountries.rds'))
+settings <- defaultSettings()
+settings$analysisSettings$landSurfacePol <- ctry
+settings$analysisSettings$countryStatusRange$countries.shapefile <- ctry
+settings$analysisSettings$countryStatusRange$countryfield.shapefile <- 'ISO'
+settings$analysisSettings$centroidDetection$methodCentroidDetection <- 'CoordinateCleaner'
+settings$analysisSettings$humanDetection$ras.hii <- terra::rast(file.path(toyDir, 'toyHii.tif'))
+settings$analysisSettings$humanDetection$methodHumanDetection <- 'hii'
+settings$analysisSettings$landUse$doLandUse <- FALSE
+settings$analysisSettings$geoOutliers$methodGeoOutliers <- c('alphaHull','distance','median',
+                                                             'grubbs','dixon','rosner','mcp')
+settings$writeoutSettings$output.dir <- tempdir()
+out <- occTest(sp.name = 'Toy species',
+               sp.table = occData, ntv.ctry = 'ESP', inv.ctry = 'FRA',
+               tableSettings = settings$tableSettings,
+               writeoutSettings = settings$writeoutSettings,
+               analysisSettings = settings$analysisSettings,
+               r.env = renv, r.dem = dem)
+#scores of the geographic outlier tests
+table(out$geoOutliers_score, useNA = 'ifany')
 }
 }

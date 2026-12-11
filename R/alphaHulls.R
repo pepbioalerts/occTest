@@ -31,7 +31,7 @@
 #' \item{alpha}{ the alpha value that was found to satisfy the criteria.  If a
 #' convex hull was returned, this will list MCH.  }
 #' @author Pascal Title (original version), Josep M Serra-Diaz (modifs)
-#' @seealso Alpha hulls are created with \code{\link{ahull}}.
+#' @seealso Alpha hulls are created with \code{\link[alphahull]{ahull}}.
 #' @importFrom methods slot<-
 #' @keywords internal
 

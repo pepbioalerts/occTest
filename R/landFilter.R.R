@@ -10,11 +10,12 @@
 #' @returns \emph{list} of filtered and non-filtered occurrrence recprds by land use type
 #' @details The user can define the habitat type and provide a an input landmass polygon
 #' @keywords filter
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
-#' @examples \dontrun{
-#' xyDF <- data.frame (x=c(0,42),y=c(0,1),Reason=NA)
-#' landSeaFilter(df=xyDF,xf='x',yf='y')
-#' }
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
+#' @examples
+#' xyDF <- data.frame (x=c(0,2),y=c(0,42),Reason=NA)
+#' #land polygons provided (if NULL, high resolution land polygons are downloaded)
+#' land <- readRDS(system.file('ext/countries.rds',package='occTest'))
+#' landSeaFilter(df=xyDF,xf='x',yf='y',habPol=sf::st_as_sf(land))
 #' @export
 
 landSeaFilter             =function(df,

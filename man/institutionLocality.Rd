@@ -44,18 +44,18 @@ current implemented methods are : \cr
 "fromBotanicLocalityName" (using information on locality names that include keywords of institutions)
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ_species_example <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
-occ <- occ_species_example[1:50,c('MAPX','MAPY','LOCALITYNAME')]
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 institutionLocality(df=occ, xf = 'MAPX',yf = 'MAPY',lf='LOCALITYNAME')
-}
 
 }
 \seealso{
 \link[CoordinateCleaner]{cc_inst} \link[CoordinateCleaner]{cc_gbif}
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{internal}

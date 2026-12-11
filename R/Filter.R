@@ -4,7 +4,7 @@
 #' @returns a \emph{list} of 3 elements (data.frame): a filtered dataset according to the filtering rules,  
 #' a dataset of summary statistics, and a dataset containg the metadata for the filtering rules.
 #' @keywords filter
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr), Jeremy Borderieux (jeremy.borderieux@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es), Jeremy Borderieux (jeremy.borderieux@@agroparistech.fr)
 #' @param df \emph{data.frame}. Output of the \link[occTest]{occTest} function.
 #' @param by \emph{character}. Applying thresholds to either  blocks of test ('testBlock') or single test types ('testType')
 #' @param errorAcceptance  \emph{character}. Philosophy for filtering based on threshold. Option are majority, relaxed, strict. Default are 'relaxed'

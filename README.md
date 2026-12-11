@@ -1,6 +1,5 @@
-# occTest v0.1.2
+# occTest
 [![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
-[![R-CMD-check](https://github.com/ropensci/ijtiff/workflows/R-CMD-check/badge.svg)](https://github.com/ropensci/ijtiff/actions)
 
 
 occTest is a workflow for general testing of species occurrence records in geographical, environmental and temporal scale. The workflow is structured through set of algorithms to identify potential problems with species occurrence records by employing a hierarchical organization of multiple tests. 
@@ -9,12 +8,14 @@ The workflow has a hierarchical structure organized in testPhases (i.e. cleaning
 
 You can read the full details in this publication, which we encourage you to cite when using occTest:
 
-Serra‐Diaz, Josep M., Jeremy Borderieux, Brian Maitner, Coline CF Boonman, Daniel Park, Wen‐Yong Guo, Arnaud Callebaut, Brian J. Enquist, Jens‐C. Svenning, and Cory Merow. "**occTest: An integrated approach for quality control of species occurrence data**" Global Ecology and Biogeography (2024): e13847. DOI: [https://doi.org/10.1111/geb.13847](url)
+Serra‐Diaz, Josep M., Jeremy Borderieux, Brian Maitner, Coline CF Boonman, Daniel Park, Wen‐Yong Guo, Arnaud Callebaut, Brian J. Enquist, Jens‐C. Svenning, and Cory Merow. "**occTest: An integrated approach for quality control of species occurrence data**" Global Ecology and Biogeography (2024): e13847. DOI: [https://doi.org/10.1111/geb.13847](https://doi.org/10.1111/geb.13847)
 
 
 # Installation
 ## Stable from CRAN
-Under review
+```r
+install.packages("occTest")
+```
 
 ## Development version from GitHub
 ```r
@@ -157,7 +158,7 @@ Further read at:
 [https://github.com/pepbioalerts/vignetteXTRA-occTest](https://github.com/pepbioalerts/vignetteXTRA-occTest)
 
 To download it (you can't just right-click on github), its easiest to install the chrome extension Gitzip:
-[https://chrome.google.com/webstore/detail/gitzip-for-github/ffabmkklhbepgcgfonabamgnfafbdlkn](https://chrome.google.com/webstore/detail/gitzip-for-github/ffabmkklhbepgcgfonabamgnfafbdlkn)
+[https://chromewebstore.google.com/detail/gitzip-for-github/ffabmkklhbepgcgfonabamgnfafbdlkn](https://chromewebstore.google.com/detail/gitzip-for-github/ffabmkklhbepgcgfonabamgnfafbdlkn)
 You can then right-click on the vignette html to download 
 
 # Citation

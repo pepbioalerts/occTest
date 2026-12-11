@@ -48,6 +48,6 @@ names (filtered_dataset)
 \link[occTest]{occTest} \link[occTest]{show_tests}
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr), Jeremy Borderieux (jeremy.borderieux@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es), Jeremy Borderieux (jeremy.borderieux@agroparistech.fr)
 }
 \keyword{filter}

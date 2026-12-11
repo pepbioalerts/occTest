@@ -45,12 +45,13 @@ Current methods implemented for centroid detection are 'BIEN' (uses iterative pr
 , and method 'CoordinateCleaner' implementing methods used in \link[CoordinateCleaner]{CoordinateCleaner-package} package.
 }
 \examples{
-\dontrun{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ_species_example <- read.table(file = sp_file,header = TRUE ,sep = ',',as.is = TRUE)
-occ <- occ_species_example[1:50,c('MAPX','MAPY','COUNTRYRECORD')]
-centroidDetection(df=occ,xf='MAPX',yf = 'MAPY',cf = 'COUNTRYRECORD')
-}
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
+#the 'CoordinateCleaner' method runs offline ('BIEN' downloads a table of centroids)
+centroidDetection(df=occ,xf='MAPX',yf = 'MAPY',cf = 'COUNTRYRECORD',method='CoordinateCleaner')
 }
 \seealso{
 \link[CoordinateCleaner]{cc_cap} \link[CoordinateCleaner]{cc_cen}

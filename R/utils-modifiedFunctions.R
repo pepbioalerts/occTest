@@ -11,7 +11,7 @@
 #' @param load Raster of human influence index
 #' @return spatial object or raster
 #' @keywords internal
-#' @seealso \[linkrnaturalearth]{ne_download}
+#' @seealso \link[rnaturalearth]{ne_download}
 #' @import rnaturalearth
 
 .ne_download_occTest = function (scale = 110, type = "countries", 
@@ -53,7 +53,7 @@
 #' @param outdir output directory
 #' @return a clean data.frame 
 #' @keywords internal
-#' @author A Zizka (original function) Josep M Serra-Diaz (adaptation to occTest pep.serradiaz@@agroparistech.fr)
+#' @author A Zizka (original function) Josep M Serra-Diaz (adaptation to occTest pep.serra.diaz@@csic.es)
 #' @seealso \link[CoordinateCleaner]{cc_urb}
 #' @references CoordinateCleaner package
 #' @importFrom methods as is slot
@@ -146,7 +146,7 @@
 #' @param thinning_res double. Thinnning resolution. Defaults to 0.5
 #' @seealso \link[CoordinateCleaner]{cc_outl}
 #' @keywords internal
-#' @author A Zizka (original function) Josep M Serra-Diaz (adaptation to occTest pep.serradiaz@@agroparistech.fr)
+#' @author A Zizka (original function) Josep M Serra-Diaz (adaptation to occTest pep.serra.diaz@@csic.es)
 #' @return a clean data.frame 
 #' @import CoordinateCleaner
 .cc_outl_occTest <- function (x, lon = "decimallongitude", lat = "decimallatitude", 

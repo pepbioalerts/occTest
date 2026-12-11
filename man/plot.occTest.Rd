@@ -33,7 +33,7 @@ filtered_occTest <- occFilter (occTest_output)
 descriptive_plots <- plot (x=occTest_output,occFilter_list=filtered_occTest)
 }
 \seealso{
-{\link[=occFilter]{occFilter}}  , {\link[=occTest]{occTest}}  , the {\link[=ggplot2]{ggplot2}} package
+{\link[=occFilter]{occFilter}}  , {\link[=occTest]{occTest}}  , the \link[ggplot2:ggplot2-package]{ggplot2} package
 }
 \author{
 Jeremy Borderieux (jeremy.borderieux@agroparistech.fr)

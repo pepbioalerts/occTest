@@ -21,6 +21,6 @@ The function prints a guide to the list naming conventions used by occTest in th
 show_writeoutSettings ()
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{user}

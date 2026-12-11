@@ -83,19 +83,24 @@ Current implmented methods are:
 'envDeviation' : assess whether the climate in a given record may be outside of the interval 30th-70th (default values) for a given variable due to coordinate uncertainty. \cr
 }
 \examples{
-\dontrun{
-
+\donttest{
 sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
+occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 env <- terra::rast(system.file('ext/AllEnv.tif',package='occTest'))
 dem <- terra::rast(system.file('ext/DEM.tif',package='occTest'))
-geoEnvAccuracy(df=occ,xf = 'MAPX',yf = 'MAPY',
-                af = c('UNCERTAINTY_X_M','UNCERTAINTY_Y_M'),
-                ef = 'ELEVATION',
-                r.env = env[[1]],
-                raster.elevation = dem)
-#see more examples in vignetteXtra-occTest
-#devtools::install_github ('vignetteXtra-occTest')
+#percDiffCell needs the geosphere package
+if (requireNamespace('geosphere', quietly = TRUE)) {
+  geoEnvAccuracy(df=occ,xf = 'MAPX',yf = 'MAPY',
+                 af = c('UNCERTAINTY_X_M','UNCERTAINTY_Y_M'),
+                 dsf = NULL,
+                 ef = 'ELEVATION',
+                 r.env = env[[1]],
+                 raster.elevation = dem,
+                 method = c('elevDiff','percDiffCell'))
+}
 }
 }
 \seealso{
@@ -111,7 +116,7 @@ Other analysis:
 \code{\link{timeAccuracy}()}
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr), A Zizka (CoordinateCleaner package)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es), A Zizka (CoordinateCleaner package)
 }
 \concept{analysis}
 \keyword{Analysis}

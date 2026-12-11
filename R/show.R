@@ -7,7 +7,7 @@
 #'          It does not require input parameters
 #' @returns prints a data.frame with the tableSettings parameters
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
 #' ts <- show_tableSettings ()
 #' @export
@@ -26,7 +26,7 @@ show_tableSettings <- function (){
 #'          It does not require input parameters
 #' @return prints a data.frame with the writeout parameters
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
 #' show_writeoutSettings ()
 #' @export
@@ -45,7 +45,7 @@ show_writeoutSettings <- function (){
 #'          It does not require input parameters
 #' @return prints a data.frame with the analysis settings
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
 #' show_analysisSettings ()
 #' @export
@@ -61,7 +61,7 @@ show_analysisSettings <- function (){
 #' @details The function prints a guide to column naming conventions used by occTest in their default parameters. These defaults can be changed via set_tableNames, but the user may also decide to format their input table according to these naming conventions. 
 #' @return prints a dataframe with the avaialble tests
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples
 #' show_tests()
 #' @export

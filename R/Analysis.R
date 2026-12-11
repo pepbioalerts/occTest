@@ -9,7 +9,7 @@
 #' @param verbose \emph{logical}. Print messages? Default FALSE
 #' @return \emph{list} with two \emph{data.frame}: stay = coordinates missing and continue = occurrence that you can retain for further analysis
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @returns named list containing a data frame with the drop records and one with the non-filtered records.
 #' @returns named list containing a data frame with the drop records and one with the non-filtered records.
 #' @examples 
@@ -37,7 +37,7 @@ filterMissing <- function (df, xf , yf , verbose=FALSE){
 #' @param verbose \emph{logical}. Print messages? Default FALSE
 #' @return \emph{list} of three components: Dups.Exact = exact duplicate records, Dups.Grid= duplicates within environmental gridcell, continue = dataframe with good records
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @family analysis
 #' @returns a \emph{list} of 3 \emph{data.frames} containing exact coordinte duplicates, grid duplicates (coordinates falling into the same grid cell) and non duplicated coordinates.
 #' @examples 
@@ -218,7 +218,7 @@ duplicatesexcludeAnalysis <- function (df, xf, yf,
 #' @param verbose \emph{logical} Print messages? Default FALSE
 #' @returns a \emph{list} of two \emph{data.frames} with filtered occurrence records (out of native and/or alien country) and non-filtered records (inside native/alien country)
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @family analysis
 #' @export
 #' @examples 
@@ -389,12 +389,13 @@ countryStatusRangeAnalysis=function(df,
 #' @seealso \link[CoordinateCleaner]{cc_cap} \link[CoordinateCleaner]{cc_cen} 
 #' @export
 #' @examples 
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ_species_example <- read.table(file = sp_file,header = TRUE ,sep = ',',as.is = TRUE)
-#' occ <- occ_species_example[1:50,c('MAPX','MAPY','COUNTRYRECORD')]
-#' centroidDetection(df=occ,xf='MAPX',yf = 'MAPY',cf = 'COUNTRYRECORD')
-#' }
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
+#' #the 'CoordinateCleaner' method runs offline ('BIEN' downloads a table of centroids)
+#' centroidDetection(df=occ,xf='MAPX',yf = 'MAPY',cf = 'COUNTRYRECORD',method='CoordinateCleaner')
 
 
 centroidDetection <- function (df,
@@ -487,16 +488,17 @@ centroidDetection <- function (df,
 #' @param urbanAreas \emph{sf} polygons of urban areas used by the 'urban' method. Default NULL downloads them from rnaturalearth. (occTest 2.0)
 #' @returns a \emph{data.frame} with the results of the tests
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr). A Zizka (CoordinateCleaner functions)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es). A Zizka (CoordinateCleaner functions)
 #' @seealso \link[CoordinateCleaner]{cc_urb} for CoordinateCleaner functions
 #' @family analysis
 #' @export
 #' @import sf
 #' @examples 
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ_species_example <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
-#' occ <- occ_species_example[1:50,c('MAPX','MAPY','COUNTRYRECORD')]
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 #' raster_humanImpact <- terra::rast(xmin=min(occ$MAPX)-1,
 #'                                   xmax=max(occ$MAPX)+1,
 #'                                   ymin=min(occ$MAPY)-1,
@@ -505,8 +507,9 @@ centroidDetection <- function (df,
 #' set.seed(33)
 #' terra::values(raster_humanImpact) <- round(runif(terra::ncell(raster_humanImpact),
 #'                                                  min = 0,max=100),digits = 0)
-#' humanDetection(df=occ, xf='MAPX',yf = 'MAPY',ras.hii = raster_humanImpact,.th.human.influence = 50)
-#' }
+#' #'hii' uses the raster provided ('urban' downloads urban areas if not provided)
+#' humanDetection(df=occ, xf='MAPX',yf = 'MAPY',method = 'hii',
+#'                ras.hii = raster_humanImpact,.th.human.influence = 50)
 
 
 humanDetection <- function (df,
@@ -619,16 +622,16 @@ humanDetection <- function (df,
 #' "fromCoordinates" (use information on localities of institutions, from \link[CoordinateCleaner]{CoordinateCleaner-package}) \cr
 #' "fromBotanicLocalityName" (using information on locality names that include keywords of institutions)
 #' @keywords internal 
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @seealso \link[CoordinateCleaner]{cc_inst} \link[CoordinateCleaner]{cc_gbif} 
 #' @export
 #' @examples
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ_species_example <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
-#' occ <- occ_species_example[1:50,c('MAPX','MAPY','LOCALITYNAME')]
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 #' institutionLocality(df=occ, xf = 'MAPX',yf = 'MAPY',lf='LOCALITYNAME')
-#' }
 #' 
 institutionLocality <- function (df,
                                  xf,
@@ -730,17 +733,19 @@ institutionLocality <- function (df,
 #' 'grubbs' implements Grubbs test to find spatial outliers. See ?findSpatialOutliers for details \cr
 #' @returns a \emph{data.frame} with the results of the tests
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr), Cory Merow (cmerow@@gmail.com)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es), Cory Merow (cmerow@@gmail.com)
 #' @seealso getPointsOutAlphaHull, \link[CoordinateCleaner]{cc_outl}, findSpatialOutliers
 #' @export
 #' @examples
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
-#' occ <- occ[,c('MAPX','MAPY')]
-#' occ <- occ[stats::complete.cases(occ),]
-#' geoOutliers(df=occ,xf = 'MAPX',yf = 'MAPY',.alpha.parameter = 2)
-#' }
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
+#' #all methods except 'quantSamplingCorrected', which queries GBIF
+#' geoOutliers(df=occ,xf = 'MAPX',yf = 'MAPY',.alpha.parameter = 2,
+#'             method = c('alphaHull','distance','median','grubbs','dixon','rosner','mcp'),
+#'             .points.crs = sf::st_crs(4326))
 
 geoOutliers         <- function (df,
                                 xf,
@@ -1066,23 +1071,23 @@ geoOutliers         <- function (df,
 #' 'Grubbs' based on Grubbs test. See ?findEnvOutliers \cr
 #' Regardless of the method, the function already tests for missing environmental variables and it outputs the result in the output data.frame
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr), Cory Merow (cmerow@@gmail.com). Mark Robertson (biogeo package)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es), Cory Merow (cmerow@@gmail.com). Mark Robertson (biogeo package)
 #' @seealso findEnvOutliers biogeo_outliers
 #' @importFrom stats complete.cases 
 #' @importFrom rlang .data
 #' @export
 #' @examples
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
-#' occ <- occ[,c('MAPX','MAPY')]
-#' occ <- occ[stats::complete.cases(occ),]
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 #' env <- terra::rast(system.file('ext/AllEnv.tif',package='occTest'))
 #' envOutliers(df=occ,xf = 'MAPX',yf = 'MAPY',
 #'             .th.perc.outenv = 0.2,
 #'             .r.env = env,
-#'             .sp.name = 'MySpeciesName')
-#' }
+#'             .sp.name = 'MySpeciesName',
+#'             method = c('bxp','grubbs'))
 envOutliers  <- function (
                           df,
                           xf,
@@ -1383,7 +1388,7 @@ envOutliers  <- function (
 #' @param mc.cores \emph{numeric}. How many cores to use? (used when doParallel = TRUE). Default 2 
 #' @returns a \emph{data.frame} with the results of the tests
 #' @keywords Analysis 
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr), A Zizka (CoordinateCleaner package)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es), A Zizka (CoordinateCleaner package)
 #' @details Geoenvironmental accuracy function will implement differnt methods to assess occurrence accuracy in environmnental and geographic space.\cr
 #' Current implmented methods are:
 #' 'lattice' : tests for lattice arrangement in occurrence datasets. Borrowed from \link[CoordinateCleaner]{cd_round} . \cr
@@ -1396,19 +1401,24 @@ envOutliers  <- function (
 #' @seealso \link[CoordinateCleaner]{cd_round}
 #' @family analysis
 #' @examples 
-#' \dontrun{
-#' 
+#' \donttest{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 #' env <- terra::rast(system.file('ext/AllEnv.tif',package='occTest'))
 #' dem <- terra::rast(system.file('ext/DEM.tif',package='occTest'))
-#' geoEnvAccuracy(df=occ,xf = 'MAPX',yf = 'MAPY',
-#'                 af = c('UNCERTAINTY_X_M','UNCERTAINTY_Y_M'),
-#'                 ef = 'ELEVATION',
-#'                 r.env = env[[1]],
-#'                 raster.elevation = dem)
-#'#see more examples in vignetteXtra-occTest
-#'#devtools::install_github ('vignetteXtra-occTest')
+#' #percDiffCell needs the geosphere package
+#' if (requireNamespace('geosphere', quietly = TRUE)) {
+#'   geoEnvAccuracy(df=occ,xf = 'MAPX',yf = 'MAPY',
+#'                  af = c('UNCERTAINTY_X_M','UNCERTAINTY_Y_M'),
+#'                  dsf = NULL,
+#'                  ef = 'ELEVATION',
+#'                  r.env = env[[1]],
+#'                  raster.elevation = dem,
+#'                  method = c('elevDiff','percDiffCell'))
+#' }
 #' }
 
 #' @export
@@ -1464,10 +1474,14 @@ geoEnvAccuracy  <- function (df,
   #check if need parallel
   os =  .get_os()
   if (doParallel == TRUE){
+    #(occTest 2.0) parallelsugar (used on Windows) is not on CRAN. On Windows forking is not available,
+    #(occTest 2.0) so computations run sequentially there; Linux and macOS keep parallel::mclapply,
+    #(occTest 2.0) now with the mc.cores argument of the function (it was ignored before)
     mymclapply <- switch( Sys.info()[['sysname']],
-                        Windows = {parallelsugar::mclapply},
-                        Linux   = {parallel::mclapply},
-                        Darwin  = {parallel::mclapply})
+                        Windows = {message('doParallel not available on Windows, running sequentially'); lapply},
+                        Linux   = {function (X, FUN) parallel::mclapply(X, FUN, mc.cores = mc.cores)},
+                        Darwin  = {function (X, FUN) parallel::mclapply(X, FUN, mc.cores = mc.cores)},
+                        lapply)
   }
   if (doParallel==FALSE) {mymclapply <- lapply}
   if (nrow(df)<100) {mymclapply <- lapply}
@@ -1726,7 +1740,7 @@ geoEnvAccuracy  <- function (df,
 #' @param verbose \emph{logical}. Print messages? Default FALSE
 #' @returns a \emph{data.frame} with the results of the tests
 #' @keywords Analysis 
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @details timeAccuracy function will implement different methods to assess the temporal scale of the parameters.\cr
 #' @family analysis
 #' @details timeAccuracy methods .\cr
@@ -1735,15 +1749,10 @@ geoEnvAccuracy  <- function (df,
 #' 'noDateFormatKnown' : tests for an known date format. \cr
 #' 'outDateRange' : tests for dates within the iniTime and endTime interval.
 #' @examples 
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
 #' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
 #' timeAccuracy(df = occ,tf = 'DATE',
-#'           iniTime = '2015-01-04',endTime = '2023-01-04')
-#' #see examples in vignetteXtra-occTest
-#' #library devtools()
-#' #install_github ('vignetteXtra-occTest')
-#' }
+#'              iniTime = '2015-01-04',endTime = '2023-01-04')
 #' @export
 timeAccuracy  <- function (df,tf,iniTime=NA,endTime=NA,do=T,
                            method='all',
@@ -1841,22 +1850,22 @@ timeAccuracy  <- function (df,tf,iniTime=NA,endTime=NA,do=T,
 #' @param output.dir \emph{logical}. Output directory
 #' @returns a \emph{data.frame} with the results of the tests
 #' @keywords internal
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @export
 #' @import sf
 #' @examples
-#' \dontrun{
 #' sp_file <- system.file('ext/exampleOccData.csv',package='occTest')
-#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE,nrows = 50)
+#' occ <- read.table(file = sp_file,header = TRUE,sep = ',',as.is = TRUE)
+#' occ <- occ[stats::complete.cases(occ[,c('MAPX','MAPY')]),]
+#' #keep valid coordinates (the example data includes errors for the cleaning phase of occTest)
+#' occ <- occ[abs(occ$MAPX) <= 180 & abs(occ$MAPY) <= 90,]
 #' raster_landUse <- terra::rast(xmin=min(occ$MAPX)-1,
 #'                               xmax=max(occ$MAPX)+1,
 #'                               ymin=min(occ$MAPY)-1,
-#'                               #' ymax=max(occ$MAPY)+1,
+#'                               ymax=max(occ$MAPY)+1,
 #'                               crs="EPSG:4326")
-#' terra::values(raster_landUse) <- c(rep (1,terra::ncell(raster_landUse)/2),
-#'                                    rep (2,terra::ncell(raster_landUse)/2))
-#' landUseSelect(df=occ,xf = 'MAPX',yf = 'MAPY',ras.landUse = raster_landUse,.landUseCodes = 1)                                                  
-#'}
+#' terra::values(raster_landUse) <- rep (c(1,2), length.out = terra::ncell(raster_landUse))
+#' landUseSelect(df=occ,xf = 'MAPX',yf = 'MAPY',ras.landUse = raster_landUse,.landUseCodes = 1)
 #' 
 landUseSelect <- function (df,
                            xf,

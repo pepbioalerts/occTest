@@ -10,7 +10,7 @@
 # #' @param verbose logical. Want to print information during the process?
 # #' @return list with two vectors: ntvCtry and invCtry, showing the countries in ISO3 standard codes
 # #' @keywords internal
-# #' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+# #' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 # #' @family spStatus
 # #' @note originr is a non-standard package. \cr
 # #' Working on updates and alternative workflows as the package has been abandonded \cr
@@ -112,7 +112,7 @@
 # #' @param x character. country name
 # #' @param method character. Package name used to derive IS03 codes. Options are 'countrycode' (default) or 'GNRS'.
 # #' @keywords spStatus
-# #' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr) (adpatation) \cr
+# #' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es) (adpatation) \cr
 # #' \link[countrycode]{countrycode-package} Vincent Arel-Bundock vincent.arel-bundock@@umontreal.ca ,\cr
 # #' \link[GNRS]{GNRS}  Brad Boyle, Brian Maitner
 # #' @family spStatus

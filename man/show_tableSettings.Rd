@@ -21,6 +21,6 @@ The function prints a guide to column naming conventions used by occTest in thei
 ts <- show_tableSettings ()
 }
 \author{
-Josep M Serra-Diaz (pep.serradiaz@agroparistech.fr)
+Josep M Serra-Diaz (pep.serra.diaz@csic.es)
 }
 \keyword{user}

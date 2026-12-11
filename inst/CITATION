@@ -1,5 +1,26 @@
 note <- sprintf("R package version %s", meta$Version)
 
+#(occTest 2.0) the occTest paper is now the main citation (it was missing)
+#(occTest 2.0) page ranges are quoted strings: unquoted 744-751 was evaluated as a subtraction
+bibentry(bibtype = "article",
+         title = "occTest: An integrated approach for quality control of species occurrence data",
+         author = c(person("Josep M", "Serra-Diaz"),
+                    person("Jeremy", "Borderieux"),
+                    person("Brian", "Maitner"),
+                    person("Coline C F", "Boonman"),
+                    person("Daniel", "Park"),
+                    person("Wen-Yong", "Guo"),
+                    person("Arnaud", "Callebaut"),
+                    person("Brian J", "Enquist"),
+                    person("Jens-Christian", "Svenning"),
+                    person("Cory", "Merow")),
+         journal = "Global Ecology and Biogeography",
+         volume = 33,
+         number = 7,
+         pages = "e13847",
+         year = 2024,
+         doi = "10.1111/geb.13847")
+
 
 bibentry(bibtype = "article",
          title = "CoordinateCleaner: standardized cleaning of occurrence records from biological collection databases",
@@ -18,8 +39,8 @@ bibentry(bibtype = "article",
                     person("Vera", "Zizka"),
                     person("Alexandre", "Antonelli")),
          journal = "Methods in Ecology and Evolution",
-         number = 10,
-         pages = 744-751,
+         volume = 10,
+         pages = "744--751",
          year = 2019,
          doi = "10.1111/2041-210X.13152",
          url = "https://github.com/ropensci/CoordinateCleaner")
@@ -33,7 +54,7 @@ bibentry(bibtype = "article",
          journal = "Ecography",
          volume=39,
          number = 4,
-         pages = 394-401,
+         pages = "394--401",
          year = 2016,
          doi = "10.1111/ecog.02118")
 
@@ -65,6 +86,6 @@ bibentry(bibtype = "article",
          journal = "Methods in Ecology and Evolution",
          volume=9,
          number = 2,
-         pages = 373-379,
+         pages = "373--379",
          year = 2018,
          doi = "10.1111/2041-210X.12861")

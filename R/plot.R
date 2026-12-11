@@ -13,7 +13,7 @@ NULL
 #' @param occFilter_list Optional. An  \emph{occFilter} object; a list returned by  {\link[=occFilter]{occFilter}}, the result of the filtering of \code{x}
 #' @param show_plot   \emph{Logical} , should the plots be plotted ?
 #' @param ... not used
-#' @seealso  {\link[=occFilter]{occFilter}}  , {\link[=occTest]{occTest}}  , the {\link[=ggplot2]{ggplot2}} package
+#' @seealso  {\link[=occFilter]{occFilter}}  , {\link[=occTest]{occTest}}  , the \link[ggplot2:ggplot2-package]{ggplot2} package
 #' @examples 
 #' #load output from occTest
 #' occTest_output <- readRDS (system.file('ext/output_occTest.rds',package = 'occTest'))

@@ -4,12 +4,10 @@
 #' @details it can be use internally or it can be used by a user to subsequently modify parameters. No input parameters are required
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
-#' \dontrun{
 #' #load default settings
 #' settings <- defaultSettings()
-#' }
 #' @export
 defaultSettings <- function (){
   #(occTest 2.0) settings no longer download the human influence raster when loaded.
@@ -125,11 +123,10 @@ defaultSettings <- function (){
 #' @details it can be use internally or it can be used by a user to subsequently modify parameters
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
-#' @examples \dontrun{
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
+#' @examples
 #' #load default settings
 #' settings <- fullSettings()
-#' }
 #' @export
 
 fullSettings <- function (){
@@ -247,12 +244,10 @@ fullSettings <- function (){
 #' @details it can be use internally or it can be used by a user to subsequently modify parameters
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
-#' \dontrun{
 #' #load default settings
 #' settings <- minimalSettings()
-#' }
 #' @export
 
 minimalSettings <- function (){
@@ -383,13 +378,11 @@ minimalSettings <- function (){
 #' Alternatively, the user can specify their own field names for the table
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
-#' \dontrun{
 #' defaultTableNames <- set_tableNames()
 #' #only modifying the names for the coordinates
 #' myTable_withMyNames <- set_tableNames (x.field='x_coord',y.field = 'y_coord') 
-#' }
 
 #' @export
 set_tableNames <- function (x.field = NULL,
@@ -422,7 +415,7 @@ set_tableNames <- function (x.field = NULL,
 #' Alternatively, the user can specify their own field names for the table
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
 #' defaultOutput <- set_writeout()
 #' #only modifying the names for the coordinates
@@ -459,12 +452,10 @@ set_writeout <- function (output.dir = NULL,
 #' @param timeAccuracy logical. Should this test type be perfomed?
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
-#' \dontrun{
 #' #now we do not want to perform centroid geo-environmental accuracy type of tests
 #' mySettings_analysis <- set_testTypes(geoenvLowAccuracy=FALSE)
-#' }
 #' @export
 set_testTypes <- function (countryStatusRange = TRUE,
                       centroidDetection = TRUE,
@@ -502,12 +493,10 @@ set_testTypes <- function (countryStatusRange = TRUE,
 #' @param time logical. Should this family of tests be performed?
 #' @returns a \emph{list} with the parameter settings to run \link[occTest]{occTest}
 #' @keywords user
-#' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr)
+#' @author Josep M Serra-Diaz (pep.serra.diaz@@csic.es)
 #' @examples 
-#' \dontrun{
 #' #now we turn off the block of tests related to land use
 #' mySettings_analysis  <- set_testBlocks(lu=FALSE)
-#' }
 #' @export
 set_testBlocks      <- function (geo = TRUE,
                                 lu = TRUE,
