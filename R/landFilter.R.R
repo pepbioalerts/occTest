@@ -25,9 +25,8 @@ landSeaFilter             =function(df,
   
   #load high-res land masses
   if (is.null(habPol)){
-    dest_url <- 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/allLand10.rds'
-    outFile = paste0(tempdir(),'/allLand10.rds')
-    if (!file.exists(outFile)) utils::download.file(url=dest_url,destfile = outFile)
+    #(occTest 2.0) download through .occTest_download (direct URL, binary mode, cleanup on failure)
+    outFile = .occTest_download('allLand10.rds')
     land = readRDS (outFile)
   } else { land = habPol }
   #select coordinates and load sf points

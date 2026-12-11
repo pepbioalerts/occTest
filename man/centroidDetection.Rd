@@ -4,7 +4,16 @@
 \alias{centroidDetection}
 \title{Centroid detection function}
 \usage{
-centroidDetection(df, xf, yf, cf, method = "all", do = TRUE, verbose = FALSE)
+centroidDetection(
+  df,
+  xf,
+  yf,
+  cf,
+  method = "all",
+  do = TRUE,
+  verbose = FALSE,
+  centroid.data = NULL
+)
 }
 \arguments{
 \item{df}{\emph{data}.frame of species occurrences}
@@ -20,6 +29,8 @@ centroidDetection(df, xf, yf, cf, method = "all", do = TRUE, verbose = FALSE)
 \item{do}{\emph{logical} Should range analysis be performed? Default TRUE}
 
 \item{verbose}{\emph{character} Print messages? Default FALSE}
+
+\item{centroid.data}{\emph{data.frame}. Optional table of centroids used by the 'BIEN' method (same structure as the default table). Default NULL downloads the default table. (occTest 2.0)}
 }
 \value{
 \emph{data.frame} with columns indicating the results of the test(s)

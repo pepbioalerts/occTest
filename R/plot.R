@@ -44,9 +44,8 @@ plot.occTest<-function(x,occFilter_list=NULL,show_plot=FALSE,...){
   # we extract up to date country boundaries, but if it fails, we have a local copy of the shape_file (2020)
   countries_natural_earth<-try(sf::st_as_sf(rnaturalearth::ne_countries(scale=50,returnclass = c( "sf"))),silent = TRUE)
   if("try-error" %in% class(countries_natural_earth)) {
-    dest_url = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/Pays_WGS84.rds'
-    outFile = paste0(tempdir(),'/Pays_WGS84.rds')
-    if (!file.exists(outFile)) utils::download.file(url=dest_url,destfile = outFile)
+    #(occTest 2.0) download through .occTest_download (direct URL, binary mode, cleanup on failure)
+    outFile = .occTest_download('Pays_WGS84.rds')
     countries_natural_earth<-readRDS(outFile)
   }
   if(points_CRS != terra::crs(terra::vect(countries_natural_earth))) 

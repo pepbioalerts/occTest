@@ -14,7 +14,8 @@ humanDetection(
   .points.crs = NULL,
   do = TRUE,
   verbose = FALSE,
-  output.dir = NULL
+  output.dir = NULL,
+  urbanAreas = NULL
 )
 }
 \arguments{
@@ -37,6 +38,8 @@ humanDetection(
 \item{verbose}{\emph{logical} Print messages? Default FALSE}
 
 \item{output.dir}{\emph{character}. Output directory}
+
+\item{urbanAreas}{\emph{sf} polygons of urban areas used by the 'urban' method. Default NULL downloads them from rnaturalearth. (occTest 2.0)}
 }
 \value{
 a \emph{data.frame} with the results of the tests

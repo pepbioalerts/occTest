@@ -222,6 +222,10 @@
     if(!rsd){
       as$countryStatusRange$countries.shapefile<-NULL
       as$humanDetection$ras.hii<-NULL
+      #(occTest 2.0) also drop the new optional spatial inputs to save memory (same as in occTest())
+      as$humanDetection$urbanAreas<-NULL
+      as$centroidDetection$centroidData<-NULL
+      as$landSurfacePol<-NULL
       as$humanAnalysis$methodHyperHumanDetection<-NULL
       as$rangeAnalysis$countries.shapefile<-NULL
     }

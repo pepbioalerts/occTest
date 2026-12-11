@@ -279,7 +279,10 @@ countryStatusRangeAnalysis=function(df,
       sp.xydat <- sf::st_as_sf(xydat,coords=c(xf,yf),crs = .points.crs)
       if (sf::st_crs(sp.xydat) != sf::st_crs(.countries.shapefile))
         .countries.shapefile = sf::st_transform(.countries.shapefile,st_crs(sp.xydat))
-      sf::sf_use_s2(F)
+      #(occTest 2.0) restore the user's s2 setting when leaving the function (it was changed for the whole R session)
+      old.s2 = sf::sf_use_s2()
+      on.exit(suppressMessages(sf::sf_use_s2(old.s2)), add = TRUE)
+      suppressMessages(sf::sf_use_s2(F))
       overlay.sp.xydat <- suppressMessages (as.data.frame (sf::st_join(sp.xydat,.countries.shapefile)))
       fieldname  <- match(cfsf, names(overlay.sp.xydat))
       country_ext <- overlay.sp.xydat[, fieldname]
@@ -303,7 +306,10 @@ countryStatusRangeAnalysis=function(df,
       wrong.ctry.reported <- rep (NA,length(country_ext))
     } else {
       #match reported country with extracted country
-      wrong.ctry.reported <- (! as.character (df[,.c.field]) %in% as.character(country_ext))  * 1
+      #(occTest 2.0) bug fix: before, the reported country was matched with %in% against the countries of ALL records,
+      #(occTest 2.0) so a reported country was 'correct' if any record fell in it. Now it is compared record by record.
+      #(occTest 2.0) records located in no country (e.g. sea) get NA (test not performed)
+      wrong.ctry.reported <- (as.character (df[,.c.field]) != as.character(country_ext))  * 1
       nonMissingVals = ifelse (test = is.na (as.character (df[,.c.field])) | as.character (df[,.c.field]) == '',yes = NA,no = TRUE)
       wrong.ctry.reported <- wrong.ctry.reported * nonMissingVals
     }
@@ -373,6 +379,7 @@ countryStatusRangeAnalysis=function(df,
 #' @param method \emph{character} Vector with the methods to detect centroids
 #' @param do \emph{logical} Should range analysis be performed? Default TRUE
 #' @param verbose \emph{character} Print messages? Default FALSE
+#' @param centroid.data \emph{data.frame}. Optional table of centroids used by the 'BIEN' method (same structure as the default table). Default NULL downloads the default table. (occTest 2.0)
 #' @returns \emph{data.frame} with columns indicating the results of the test(s)
 #' @keywords internal
 #' @family analysis
@@ -395,7 +402,8 @@ centroidDetection <- function (df,
                                yf,
                                cf,
                                method='all',
-                               do = TRUE, verbose=FALSE){
+                               do = TRUE, verbose=FALSE,
+                               centroid.data=NULL){
   #table of outputs
   out = data.frame (centroidDetection_BIEN_value=NA,
                     centroidDetection_BIEN_test=NA,
@@ -417,10 +425,13 @@ centroidDetection <- function (df,
     if ('countryStatusRange_countryCoordinates' %in% names(df))  dfxy$countryCoordinates  <- df$countryStatusRange_countryCoordinates
     occ_sf <- sf::st_as_sf(dfxy,coords=c(xf,yf),crs = st_crs(4326)) 
     #load centroid data
-    dest_url = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/long_centroids.combined.rds'
-    outFile = paste0(tempdir(),'/centroids.rds')
-    if (!file.exists(outFile)) utils::download.file(url=dest_url,destfile = outFile)
-    centroid_data =  readRDS (outFile)
+    #(occTest 2.0) use the centroid table provided by the user if any (allows running offline); otherwise download
+    if (!is.null(centroid.data)) centroid_data = centroid.data
+    if (is.null(centroid.data)) {
+      #(occTest 2.0) download through .occTest_download (direct URL, binary mode, cleanup on failure)
+      outFile = .occTest_download('long_centroids.combined.rds', destfile = paste0(tempdir(),'/centroids.rds'))
+      centroid_data =  readRDS (outFile)
+    }
     centroid_data$countryISO3 <- countrycode::countrycode(sourcevar = utf8::utf8_encode(centroid_data$country),origin = 'country.name' ,destination = 'iso3c')
     bien_centroids <- try (centroid_assessment_BIEN (occ_sf,centroid_data),silent=T)
     if (!inherits(bien_centroids,'try-error')) {
@@ -443,7 +454,8 @@ centroidDetection <- function (df,
     cc_cap_test = (!cc_cap_test) *1
     cc_cen_test <- CoordinateCleaner::cc_cen (x = df, lon =xf,lat=yf ,value='flagged', verbose = FALSE)
     cc_cen_test <- (!cc_cen_test) * 1
-    out$centroidDetection_CoordinateCleaner_value =  cc_cen_test+cc_cen_test
+    #(occTest 2.0) bug fix: value was cc_cen_test+cc_cen_test; now it counts capital + country/province centroid flags
+    out$centroidDetection_CoordinateCleaner_value =  cc_cap_test+cc_cen_test
     out$centroidDetection_CoordinateCleaner_test = ifelse ((cc_cap_test==1 | cc_cen_test==1),TRUE,FALSE)
     out$centroidDetection_CoordinateCleaner_comment = ''
     out$centroidDetection_CoordinateCleaner_comment [cc_cap_test==1] = 'capital centroid'
@@ -471,7 +483,8 @@ centroidDetection <- function (df,
 #' @param .points.crs \emph{crs} argument for df
 #' @param do \emph{logical}. Should range analysis be performed? Default TRUE
 #' @param verbose \emph{logical} Print messages? Default FALSE
-#' @param output.dir \emph{character}. Output directory 
+#' @param output.dir \emph{character}. Output directory
+#' @param urbanAreas \emph{sf} polygons of urban areas used by the 'urban' method. Default NULL downloads them from rnaturalearth. (occTest 2.0)
 #' @returns a \emph{data.frame} with the results of the tests
 #' @keywords internal
 #' @author Josep M Serra-Diaz (pep.serradiaz@@agroparistech.fr). A Zizka (CoordinateCleaner functions)
@@ -503,7 +516,8 @@ humanDetection <- function (df,
                             ras.hii,
                             .th.human.influence,
                             .points.crs=NULL,
-                            do=TRUE, verbose=FALSE,output.dir=NULL){
+                            do=TRUE, verbose=FALSE,output.dir=NULL,
+                            urbanAreas=NULL){
 
     out <- data.frame (humanDetection_HumanInfluence_value=NA,
                      humanDetection_HumanInfluence_test=NA,
@@ -528,15 +542,13 @@ humanDetection <- function (df,
   #start human influence index test
   if (any (method %in% c('hii','all'))) {
     #make sure you have a ras.hii functional
-    if (is.null(ras.hii) | inherits(ras.hii,'SpatRaster')){
+    #(occTest 2.0) bug fix: the condition was 'is.null(ras.hii) | inherits(ras.hii,'SpatRaster')',
+    #(occTest 2.0) which downloaded the default raster even when the user provided one.
+    #(occTest 2.0) Now we only download when no SpatRaster is provided (defaultSettings no longer downloads it)
+    if (!inherits(ras.hii,'SpatRaster')){
       message ('You want to do a human influence index test but you have not provided a raster of human influence')
       message ("We will download one default for you")
-      dest_url_hii = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/hii3.zip'
-      outFile_hii = paste0(tempdir(),'/hii3.zip')
-      if (!file.exists(outFile_hii)) utils::download.file(url=dest_url_hii,destfile = outFile_hii)
-      utils::unzip(outFile_hii,exdir=dirname(outFile_hii))
-      outFile_hii = paste0(tools::file_path_sans_ext (outFile_hii),'.tif')
-      ras.hii <- terra::rast (outFile_hii)
+      ras.hii <- .get_default_hii()
     }
     #accomodate projections
     if (is.null (.points.crs)) {sf::st_set_crs(data.sp.pres, value=terra::crs(ras.hii)) 
@@ -569,12 +581,15 @@ humanDetection <- function (df,
   if (any (method %in% c('urban','all')))  {
 
     #check ref exists
+    #(occTest 2.0) the downloaded urban areas are cached ALWAYS in tempdir()/spatialData (read and write in the same place).
+    #(occTest 2.0) Before, they were read from tempdir() but written to output.dir, which wrote files in the user directory
     newoutdir = paste0(tempdir(),'/spatialData')
-    if (is.null(output.dir)) output.dir<-tempdir()
     alreadyDownloaded = file.exists (x = paste0(newoutdir,'/NE_urbanareas.shp'))
-    if (alreadyDownloaded) myRef = sf_object <- st_read(dsn = newoutdir,layer = 'NE_urbanareas')
-    if (!alreadyDownloaded) myRef= NULL 
-    cc_urb_test =  .cc_urb_occTest(x = df, lon =xf,lat=yf ,value='flagged', verbose = FALSE,ref = myRef,outdir = output.dir )
+    if (alreadyDownloaded) myRef = sf_object <- st_read(dsn = newoutdir,layer = 'NE_urbanareas',quiet=TRUE)
+    if (!alreadyDownloaded) myRef= NULL
+    #(occTest 2.0) user-provided urban areas have priority (allows running offline)
+    if (!is.null(urbanAreas)) myRef = sf::st_as_sf(urbanAreas)
+    cc_urb_test =  .cc_urb_occTest(x = df, lon =xf,lat=yf ,value='flagged', verbose = FALSE,ref = myRef,outdir = tempdir() )
     cc_urb_test <- (!  cc_urb_test) * 1
     out$humanDetection_UrbanAreas_value <- cc_urb_test
     out$humanDetection_UrbanAreas_test <- as.logical(cc_urb_test) 
@@ -1608,7 +1623,9 @@ geoEnvAccuracy  <- function (df,
   #start method percentage of Different cells around uncertainty
   if (any(method %in% c('percDiffCell','all'))){
     perc.diff <- sapply (1:nrow(xydat), function (i){
-      pdiff <- mean ((cellIds.directions[[i]]==xydat$occCellids[i]) * 1, na.rm = TRUE)
+      #(occTest 2.0) bug fix: it computed the proportion of buffer points in the SAME cell (==) and flagged records above
+      #(occTest 2.0) the threshold, i.e. it flagged precise records. Now it is the proportion falling in a DIFFERENT cell (!=)
+      pdiff <- mean ((cellIds.directions[[i]]!=xydat$occCellids[i]) * 1, na.rm = TRUE)
       pdiff
     })
     out$geoenvLowAccuracy_percDiffCell_value = (perc.diff)
@@ -1777,7 +1794,8 @@ timeAccuracy  <- function (df,tf,iniTime=NA,endTime=NA,do=T,
         vecTime_guessed <- !is.na (vecTime_date_formated) & (!is.na(vecTime) | (vecTime!='')| (as.character(vecTime)!='\t'))
         vecTime_timeStamp  <- ifelse((is.na(vecTime) | (vecTime=='')| (vecTime=='\t')),yes = NA,no = T) 
         out$timeAccuracy_noDateFormatKnown_value = !vecTime_guessed *1 * vecTime_timeStamp
-        out$timeAccuracy_noDateFormatKnown_test = (!vecTime_guessed) * vecTime_timeStamp
+        #(occTest 2.0) *_test columns are logical (it was numeric 0/1)
+        out$timeAccuracy_noDateFormatKnown_test = as.logical ((!vecTime_guessed) * vecTime_timeStamp)
         out$timeAccuracy_noDateFormatKnown_comments =NA  
       }
     }

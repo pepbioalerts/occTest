@@ -86,9 +86,12 @@
                                                             nrow(x))))
     }
     ref <- sf::st_as_sf(ref)
+    #(occTest 2.0) cache always in the R session temporary directory (CRAN policy: do not write in the user directory).
+    #(occTest 2.0) humanDetection() reads the cache from tempdir()/spatialData
+    if (missing(outdir) || is.null(outdir)) outdir = tempdir()
     newoutdir = paste0(outdir,'/spatialData')
      dir.create(newoutdir,showWarnings = FALSE,recursive = TRUE)
-     sf::st_write (ref,dsn = newoutdir,layer = 'NE_urbanareas',driver = "ESRI Shapefile",delete_dsn=T)
+     sf::st_write (ref,dsn = newoutdir,layer = 'NE_urbanareas',driver = "ESRI Shapefile",delete_dsn=T,quiet=TRUE)
   }
   else {
     if (!any(is(ref) == "sf")) {
@@ -267,9 +270,8 @@
       #load nrec data
       # In the meantime, updated nrec data to kick the can down the line for another 120 days. 
       #dest_url = 'https://raw.githubusercontent.com/mdpillet/occTest/master/ctry_nrec_info.rds'
-      dest_url = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/ctry_nrec_info.rds'
-      outFile = paste0(tempdir(),'/ctry_nrec_info.rds')
-      if (!file.exists(outFile)) utils::download.file(url=dest_url,destfile = outFile)
+      #(occTest 2.0) download through .occTest_download (direct URL, binary mode, cleanup on failure)
+      outFile = .occTest_download('ctry_nrec_info.rds')
       nrec =  readRDS (outFile)
       if (as.numeric (Sys.Date() - nrec$date) >120) {
         download_file <- T } else {

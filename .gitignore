@@ -6,3 +6,8 @@ wc10/
 .DS_Store
 /doc/
 /Meta/
+# (occTest 2.0) outputs written by old versions of occTest in the working directory
+Genus_species/
+spatialData/
+# local Claude Code settings
+.claude/settings.local.json

@@ -2,3 +2,8 @@
 ^\.Rproj\.user$
 ^doc$
 ^Meta$
+^data-raw$
+^\.Rhistory$
+^Genus_species$
+^spatialData$
+^\.claude$

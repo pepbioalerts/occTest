@@ -79,7 +79,9 @@
     score <- rowMeans (x [,columns.for.scoring], na.rm = TRUE)
   }
   if (length(columns.for.scoring)==1){
-    score<- x[,columns.for.scoring]
+    #(occTest 2.0) always return a numeric score (a single logical *_test column was returned as logical)
+    #(occTest 2.0) x[[ ]] also works when x is a tibble (x[,col] returns a tibble there)
+    score<- as.numeric (x[[columns.for.scoring]])
   }
   if (length(columns.for.scoring)==0){
     stop("Issue: no output columns *_test exist. Maybe occTest filter results initially due to quality issues?")
@@ -107,4 +109,50 @@
   } else {
     stop("Unknown OS")
   }
+}
+
+# .get_default_hii  ====
+#' @title Get the default human influence index raster
+#' @description (occTest 2.0) Downloads (once per R session, cached in tempdir()) and loads the default human influence raster.
+#' @details This replaces the download code that was repeated in defaultSettings(), fullSettings(), minimalSettings() and humanDetection().
+#' Settings no longer call it when loaded: it is only called by humanDetection() when no raster is provided by the user.
+#' @return \emph{SpatRaster} of human influence index
+#' @keywords internal 
+#' @author Pep Serra-Diaz
+#' @family internal
+#' @noRd
+.get_default_hii <- function (){
+  #(occTest 2.0) download through .occTest_download (direct URL, binary mode, cleanup on failure)
+  outFile_hii = .occTest_download('hii3.zip')
+  utils::unzip(outFile_hii,exdir=dirname(outFile_hii))
+  outFile_hii = paste0(tools::file_path_sans_ext (outFile_hii),'.tif')
+  terra::rast(outFile_hii)
+}
+
+# .occTest_download  ====
+#' @title Download a default data file used by occTest
+#' @description (occTest 2.0) Single place to download the default spatial data of occTest (hosted in the
+#' GitHub repository pepbioalerts/vignetteXTRA-occTest). 
+#' @details Compared to the previous code (utils::download.file repeated in several functions):\cr
+#' - it uses the direct raw.githubusercontent.com URL (the github.com/.../raw/... redirect sometimes times out)\cr
+#' - it downloads in binary mode (mode = 'wb'), otherwise .rds and .zip files get corrupted on Windows\cr
+#' - if the download fails it removes the partial file (otherwise a corrupted file would be reused for the whole R session) and gives an informative error\cr
+#' - it only downloads if the file does not exist yet in tempdir() (cache for the R session)
+#' @param fileName \emph{character}. Name of the file in the 'ext' folder of the data repository
+#' @param destfile \emph{character}. Where to save the file. Default in tempdir()
+#' @return \emph{character} path to the downloaded file
+#' @keywords internal 
+#' @author Pep Serra-Diaz
+#' @family internal
+#' @noRd
+.occTest_download <- function (fileName, destfile = file.path(tempdir(), fileName)){
+  if (file.exists(destfile)) return (destfile)
+  dest_url = paste0('https://raw.githubusercontent.com/pepbioalerts/vignetteXTRA-occTest/main/ext/', fileName)
+  dl = try(utils::download.file(url = dest_url, destfile = destfile, mode = 'wb', quiet = TRUE), silent = TRUE)
+  if (inherits(dl, 'try-error') || !identical(as.integer(dl), 0L)) {
+    if (file.exists(destfile)) file.remove(destfile)
+    stop ('occTest could not download the default data file ', fileName, ' from ', dest_url, 
+          '. Check your internet connection, or provide your own data in analysisSettings to run offline.')
+  }
+  destfile
 }

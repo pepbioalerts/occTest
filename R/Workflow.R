@@ -86,9 +86,17 @@ occTest = function(
   if (any(grepl('-', names (r.env)))) stop('the character "-" is part of the raster layer names. This will bring a lot of issues downstream. Please modify layer names')
   if(!inherits(r.env,'SpatRaster')) stop('raster is not at SpatRaster object')
   if(!is.null(r.dem)  & !inherits(r.dem,'SpatRaster')) stop('DEM raster is not at SpatRaster object')
-  if(! pingr::is_online(timeout=3)) stop('You seem not to have Internet connection. This package requires internet connection for several tests. Please go online')
+  #(occTest 2.0) no internet is now a warning instead of an error: the workflow can run offline
+  #(occTest 2.0) if the user provides the spatial data (hii raster, land polygons, centroids...) in analysisSettings
+  if(! pingr::is_online(timeout=3)) warning('You seem not to have Internet connection. Tests relying on default spatial data downloaded at run time may fail. Provide your own spatial data in analysisSettings to run offline')
   
   sp.table <- as.data.frame (sp.table)
+  #(occTest 2.0) spatial operations of the workflow assume planar geometry (s2 off), as before. Before, s2 was
+  #(occTest 2.0) switched off inside countryStatusRangeAnalysis and left off for the whole R session; now it is
+  #(occTest 2.0) switched off for the duration of occTest() and the user's setting is restored on exit
+  old.s2 = sf::sf_use_s2()
+  on.exit(suppressMessages(sf::sf_use_s2(old.s2)), add = TRUE)
+  suppressMessages(sf::sf_use_s2(FALSE))
 
     ### STEP 0: Load settings and study native and invasive countries ====
   if (is.null(tableSettings) | is.null(analysisSettings) | is.null(writeoutSettings)) defaultSettings = occTest::defaultSettings()
@@ -138,6 +146,13 @@ occTest = function(
 
   #load analysisSettings
   if(is.null(analysisSettings)) analysisSettings = defaultSettings$analysisSettings
+  #(occTest 2.0) settings lists created with previous versions (e.g. inst/ext/exSettings.rds) may lack some keys.
+  #(occTest 2.0) filterAtlas missing made 'if (!filterAtlas)' crash; we now default to FALSE (same as defaultSettings)
+  if (is.null(analysisSettings$filterAtlas)) analysisSettings$filterAtlas = FALSE
+  #(occTest 2.0) default coastal reassignment if missing
+  if (is.null(analysisSettings$doCoastalReassignment)) analysisSettings$doCoastalReassignment = TRUE
+  #(occTest 2.0) old settings named the land use block 'landUseType', the workflow reads 'landUse'
+  if (is.null(analysisSettings$landUse) & !is.null(analysisSettings$landUseType)) analysisSettings$landUse = analysisSettings$landUseType
   filterAtlas =analysisSettings$filterAtlas
   coordinate.decimal.precision = analysisSettings$geoSettings$coordinate.decimal.precision
   points.crs = analysisSettings$geoSettings$points.crs
@@ -153,10 +168,14 @@ occTest = function(
   
   doCentroidDetection = analysisSettings$centroidDetection$doCentroidDetection
   methodCentroidDetection = analysisSettings$centroidDetection$methodCentroidDetection
+  #(occTest 2.0) optional user-provided centroid table for the BIEN method (NULL = download default)
+  centroidData = analysisSettings$centroidDetection$centroidData
   doHumanDetection = analysisSettings$humanDetection$doHumanDetection
   methodHumanDetection = analysisSettings$humanDetection$methodHumanDetection
   th.human.influence = analysisSettings$humanDetection$th.human.influence
   ras.hii = analysisSettings$humanDetection$ras.hii
+  #(occTest 2.0) optional user-provided urban areas polygons (sf) (NULL = download from rnaturalearth)
+  urbanAreas = analysisSettings$humanDetection$urbanAreas
   
   doLandUseSelect = analysisSettings$landUse$doLandUse
   methodLandUseSelect = analysisSettings$landUse$methodLandUse
@@ -194,10 +213,16 @@ occTest = function(
   #load writeOutSettings
   if(is.null(writeoutSettings)) writeoutSettings = defaultSettings$writeoutSettings
   output.dir = writeoutSettings$output.dir
-  if(is.null(output.dir)) output.dir = tempdir(); message('Output directory not specified. Set to a temporary directory')
+  #(occTest 2.0) the message was printed even when output.dir was provided (it was outside the if)
+  if(is.null(output.dir)) {output.dir = tempdir(); message('Output directory not specified. Set to a temporary directory')}
   writeAllOutput = writeoutSettings$writeAllOutput
   write.simple.output =  writeoutSettings$write.simple.output
   write.full.output = writeoutSettings$write.full.output
+  #(occTest 2.0) writeAllOutput overrides write.simple.output and write.full.output, as documented in set_writeout()
+  if (isTRUE(writeAllOutput)) {write.simple.output = TRUE; write.full.output = TRUE}
+  #(occTest 2.0) missing values in old settings are considered as FALSE
+  write.simple.output = isTRUE(write.simple.output)
+  write.full.output = isTRUE(write.full.output)
   output.base.filename = writeoutSettings$output.base.filename
   
   #check point projection and raster projection are the same
@@ -494,9 +519,12 @@ occTest = function(
   if (doCoastalReassignment) dat =  .nearestcell3(dat=dat,rst = r.env, xf=x.field, yf=y.field)
   #check results and recheck dups ifneedbe
   if(inherits(dat,'list')){
-    dat = dat[[1]]
+    #(occTest 2.0) bug fix: before, dat was overwritten (dat = dat[[1]]) before reading dat[['moved']],
+    #(occTest 2.0) so moved.points was always NULL. Now we read the moved points first.
     moved.points = dat[['moved']]
-    if(!is.null(output.dir)){
+    dat = dat[['dat']]
+    #(occTest 2.0) only write the reassigned points to disk if the user asked to write outputs
+    if(!is.null(output.dir) & (isTRUE(writeAllOutput) | isTRUE(write.full.output))){
       sp.name2=  .join.spname(sp.name)
       odir = paste0(output.dir,'/',sp.name2)
       dir.create(odir,showWarnings = FALSE,recursive = TRUE)
@@ -608,7 +636,9 @@ occTest = function(
                                  yf = y.field,
                                  cf = c.field,
                                  method = methodCentroidDetection,
-                                 do= doCentroidDetection)
+                                 do= doCentroidDetection,
+                                 #(occTest 2.0) pass user-provided centroids (NULL = download)
+                                 centroid.data = centroidData)
   tictoc::toc()
   ### ELEMENT : HYPER-HUMAN ENVIRONMENT
   tictoc::tic('human influence detection analysis')
@@ -619,7 +649,11 @@ occTest = function(
                                .points.crs =points.crs,
                                ras.hii = ras.hii,
                                .th.human.influence =th.human.influence,
-                               do = doHumanDetection,output.dir=output.dir)
+                               do = doHumanDetection,output.dir=output.dir,
+                               #(occTest 2.0) bug fix: methodHumanDetection was never passed, so 'all' was always used
+                               method = methodHumanDetection,
+                               #(occTest 2.0) pass user-provided urban areas (NULL = download)
+                               urbanAreas = urbanAreas)
   tictoc::toc()
   
   ### ELEMENT : BOTANICAL GARDEN PLACEMENT -- FROM LOCALITY NAME
@@ -756,6 +790,10 @@ occTest = function(
   if(!return.spatial.data){
     analysisSettings$countryStatusRange$countries.shapefile<-NULL
     analysisSettings$humanDetection$ras.hii<-NULL
+    #(occTest 2.0) also drop the new optional spatial inputs to save memory
+    analysisSettings$humanDetection$urbanAreas<-NULL
+    analysisSettings$centroidDetection$centroidData<-NULL
+    analysisSettings$landSurfacePol<-NULL
     analysisSettings$humanAnalysis$methodHyperHumanDetection<-NULL
     analysisSettings$rangeAnalysis$countries.shapefile<-NULL
   }

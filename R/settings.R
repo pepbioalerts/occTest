@@ -12,12 +12,8 @@
 #' }
 #' @export
 defaultSettings <- function (){
-  #download info and files
-  dest_url_hii = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/hii3.zip'
-  outFile_hii = paste0(tempdir(),'/hii3.zip')
-  if (!file.exists(outFile_hii)) utils::download.file(url=dest_url_hii,destfile = outFile_hii)
-  utils::unzip(outFile_hii,exdir=dirname(outFile_hii))
-  outFile_hii = paste0(tools::file_path_sans_ext (outFile_hii),'.tif')
+  #(occTest 2.0) settings no longer download the human influence raster when loaded.
+  #(occTest 2.0) ras.hii is NULL by default and humanDetection() downloads it only if needed (see .get_default_hii)
   
   
   
@@ -62,13 +58,18 @@ defaultSettings <- function (){
       )
       ,
       centroidDetection = list (doCentroidDetection=TRUE,
-                               methodCentroidDetection='all'
+                               methodCentroidDetection='all',
+                                #(occTest 2.0) NULL = default BIEN centroids downloaded in centroidDetection() when needed
+                                centroidData=NULL
       )
       ,
       humanDetection= list (doHumanDetection=TRUE,
                            methodHumanDetection='all',
                            th.human.influence = 45,
-                           ras.hii=terra::rast(outFile_hii)
+                           #(occTest 2.0) NULL = default raster downloaded in humanDetection() when needed
+                           ras.hii=NULL,
+                           #(occTest 2.0) NULL = urban areas downloaded from rnaturalearth when needed
+                           urbanAreas=NULL
 
       )
       ,
@@ -133,12 +134,8 @@ defaultSettings <- function (){
 
 fullSettings <- function (){
   
-  #download info and files
-  dest_url_hii = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/hii3.zip'
-  outFile_hii = paste0(tempdir(),'/hii3.zip')
-  if (!file.exists(outFile_hii)) utils::download.file(url=dest_url_hii,destfile = outFile_hii)
-  utils::unzip(outFile_hii,exdir=dirname(outFile_hii))
-  outFile_hii = paste0(tools::file_path_sans_ext (outFile_hii),'.tif')
+  #(occTest 2.0) settings no longer download the human influence raster when loaded.
+  #(occTest 2.0) ras.hii is NULL by default and humanDetection() downloads it only if needed (see .get_default_hii)
   
   
   
@@ -183,13 +180,18 @@ fullSettings <- function (){
       )
       ,
       centroidDetection = list (doCentroidDetection=TRUE,
-                                methodCentroidDetection='all'
+                                methodCentroidDetection='all',
+                                #(occTest 2.0) NULL = default BIEN centroids downloaded in centroidDetection() when needed
+                                centroidData=NULL
       )
       ,
       humanDetection= list (doHumanDetection=TRUE,
                             methodHumanDetection='all',
                             th.human.influence = 45,
-                            ras.hii=terra::rast(outFile_hii)
+                            #(occTest 2.0) NULL = default raster downloaded in humanDetection() when needed
+                            ras.hii=NULL,
+                            #(occTest 2.0) NULL = urban areas downloaded from rnaturalearth when needed
+                            urbanAreas=NULL
                             
       )
       ,
@@ -255,13 +257,9 @@ fullSettings <- function (){
 
 minimalSettings <- function (){
   
-  #download info
-  dest_url_hii = 'https://github.com/pepbioalerts/vignetteXTRA-occTest/raw/main/ext/hii3.zip'
-  outFile_hii = paste0(tempdir(),'/hii3.zip')
-  if (!file.exists(outFile_hii)) utils::download.file(url=dest_url_hii,destfile = outFile_hii)
-  utils::unzip(outFile_hii,exdir=dirname(outFile_hii))
-  outFile_hii = paste0(tools::file_path_sans_ext (outFile_hii),'.tif')
-  
+  #(occTest 2.0) settings no longer download the human influence raster when loaded.
+  #(occTest 2.0) ras.hii is NULL by default and humanDetection() downloads it only if needed (see .get_default_hii)
+
   
   defaultSettings = list (
     
@@ -305,13 +303,18 @@ minimalSettings <- function (){
       )
       ,
       centroidDetection = list (doCentroidDetection=TRUE,
-                                methodCentroidDetection='CoordinateCleaner'
+                                methodCentroidDetection='CoordinateCleaner',
+                                #(occTest 2.0) NULL = default BIEN centroids downloaded in centroidDetection() when needed
+                                centroidData=NULL
       )
       ,
       humanDetection= list (doHumanDetection=TRUE,
                             methodHumanDetection='all',
                             th.human.influence = 45,
-                            ras.hii=terra::rast(outFile_hii)
+                            #(occTest 2.0) NULL = default raster downloaded in humanDetection() when needed
+                            ras.hii=NULL,
+                            #(occTest 2.0) NULL = urban areas downloaded from rnaturalearth when needed
+                            urbanAreas=NULL
       )
       ,
       landUse   = list (doLandUse=TRUE,
