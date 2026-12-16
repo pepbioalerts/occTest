@@ -58,7 +58,8 @@ Other analysis:
 \code{\link{countryStatusRangeAnalysis}()},
 \code{\link{duplicatesexcludeAnalysis}()},
 \code{\link{geoEnvAccuracy}()},
-\code{\link{humanDetection}()}
+\code{\link{humanDetection}()},
+\code{\link{rangeResolver}()}
 }
 \author{
 Josep M Serra-Diaz (pep.serra.diaz@csic.es)

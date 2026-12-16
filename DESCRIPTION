@@ -1,6 +1,6 @@
 Package: occTest
 Title: Characterizing and Filtering Species Occurrence Data
-Version: 2.0.0
+Version: 2.1.0
 Authors@R: c(person(given = "Josep M", family = "Serra-Diaz", email = "pep.serra.diaz@csic.es",
                     role = c("aut", "cre")),
              person(given = "Cory", family = "Merow", role = c("aut","ctb"), 
@@ -22,7 +22,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 RoxygenNote: 7.3.2
 VignetteBuilder: knitr
-Date: 2026-12-11
+Date: 2026-12-15
 Depends: R (>= 4.1.0)
 Imports:
     adehabitatHR,
@@ -67,5 +67,6 @@ Suggests:
     knitr,
     rmarkdown,
     geodata,
-    piggyback
+    piggyback,
+    bRacatus
 Config/testthat/edition: 3

@@ -67,7 +67,7 @@ my_table_Settings <- set_tableNames(x.field = 'MAPX',
                                     y.field = 'MAPY',
                                     t.field = 'DATE',
                                     l.field = 'LOCALITYNAME',
-                                    c.field = 'CONTRYRECORD',
+                                    c.field = 'COUNTRYRECORD',
                                     e.field = 'ELEVATION',
                                     a.field =c('UNCERTAINTY_X_M','UNCERTAINTY_Y_M'))
 my_analysis_settings <- set_testTypes(geoenvLowAccuracy = T)
@@ -87,9 +87,9 @@ occ_species_test <- occTest(sp.name = 'Genus_species',
 default_settings <- defaultSettings()
 my_analysis_settings <- default_settings$analysisSettings
 #modify some analysis table parameters
-my_analysis_settings$humanAnalysis$th.human.influence <-50
-my_analysis_settings$rangeAnalysis$countries.shapefile <-pol_ctry
-my_analysis_settings$rangeAnalysis$countryfield.shapefile <- 'ISO'
+my_analysis_settings$humanDetection$th.human.influence <-50
+my_analysis_settings$countryStatusRange$countries.shapefile <-pol_ctry
+my_analysis_settings$countryStatusRange$countryfield.shapefile <- 'ISO'
 my_analysis_settings$geoenvLowAccuracy$doGeoEnvAccuracy <- F
 my_analysis_settings$envOutliers$methodEnvOutliers <- "grubbs"
 #run occTest with my new parameters

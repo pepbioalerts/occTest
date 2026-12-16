@@ -257,3 +257,17 @@ test_that("all analysis functions return an all-NA table with one row per record
     expect_true(all(is.na(o)))
   }
 })
+
+#(occTest 2.1) ====
+test_that("countryStatusRangeAnalysis works without a countries shapefile and finds France and Norway", {
+  #before 2.1 this case always failed (wrong field name and coordinate fields not passed)
+  s2Before <- sf::sf_use_s2()
+  df <- data.frame(x = c(2.35, 10.7, -3.7), y = c(48.85, 59.9, 40.4))
+  res <- suppressWarnings(countryStatusRangeAnalysis(df, xf = 'x', yf = 'y', .ntv.ctry = c('FRA', 'NOR'), .inv.ctry = NULL,
+                                                     .c.field = NULL, .points.crs = sf::st_crs(4326),
+                                                     .countries.shapefile = NULL, cfsf = NULL))
+  expect_equal(res$continue$countryStatusRange_countryCoordinates, c('FRA', 'NOR', 'ESP'))
+  expect_equal(res$continue$countryStatusRange_wrongNTV_test, c(FALSE, FALSE, TRUE))
+  expect_equal(sf::sf_use_s2(), s2Before)
+})
+

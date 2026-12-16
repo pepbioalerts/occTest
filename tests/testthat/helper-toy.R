@@ -79,3 +79,36 @@ toy_value <- function(out, id, column) {
 
 #helper to make network accidents fail loudly (used with testthat::local_mocked_bindings)
 no_network <- function(...) stop('network access attempted during an offline test')
+
+#(occTest 2.1) run occTest on the toy example with modified settings (not cached).
+#modify: function that receives the toy settings and returns them modified. ...: other arguments for occTest
+run_toy_with <- function(modify = identity, ntv.ctry = 'ESP', inv.ctry = 'FRA', ...) {
+  testthat::skip_if_not_installed('geosphere')
+  p <- toy_paths()
+  s <- modify(toy_settings(outdir = tempdir()))
+  withr::with_seed(42, suppressWarnings(suppressMessages(
+    occTest::occTest(sp.name = 'Toy species',
+                     sp.table = toy_occ(),
+                     r.env = terra::rast(p$env),
+                     r.dem = terra::rast(p$dem),
+                     ntv.ctry = ntv.ctry, inv.ctry = inv.ctry,
+                     tableSettings = s$tableSettings,
+                     analysisSettings = s$analysisSettings,
+                     writeoutSettings = s$writeoutSettings,
+                     verbose = FALSE, ...))))
+}
+
+#(occTest 2.1) four points with known location in the toy countries: Spain, France, Andorra and open sea
+toy_range_points <- function() {
+  data.frame(where = c('ESP', 'FRA', 'AND', 'sea'),
+             x = c(1.5, 1.5, 1.55, 3.5),
+             y = c(41.9, 43.8, 42.55, 40.5), stringsAsFactors = FALSE)
+}
+
+#(occTest 2.1) reference regions for the bRacatus method built from the toy countries: native in Spain, alien in France
+toy_range_regions <- function() {
+  ctry <- readRDS(toy_paths()$countries)
+  list(Presence = ctry[ctry$ISO %in% c('ESP', 'FRA'), ],
+       Native = ctry[ctry$ISO == 'ESP', ],
+       Alien = ctry[ctry$ISO == 'FRA', ])
+}

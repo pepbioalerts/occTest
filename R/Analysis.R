@@ -289,7 +289,8 @@ countryStatusRangeAnalysis=function(df,
     }
     #extract countries of the points with when a country spdf is not provided
     if (is.null(.countries.shapefile)){
-      country_ext <-  .coords2country (xydat)
+      #(occTest 2.1) bug fix: the names of the coordinate fields were not passed, so this call always failed
+      country_ext <-  .coords2country (xydat, xf = xf, yf = yf, .points.crs = .points.crs)
     }
   #inform for whether reported and country in coordinates (extracted country) differ 
   if (is.null (.c.field)) {

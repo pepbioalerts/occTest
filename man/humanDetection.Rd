@@ -81,6 +81,7 @@ Other analysis:
 \code{\link{countryStatusRangeAnalysis}()},
 \code{\link{duplicatesexcludeAnalysis}()},
 \code{\link{geoEnvAccuracy}()},
+\code{\link{rangeResolver}()},
 \code{\link{timeAccuracy}()}
 }
 \author{

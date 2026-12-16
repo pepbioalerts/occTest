@@ -49,6 +49,7 @@ Other analysis:
 \code{\link{countryStatusRangeAnalysis}()},
 \code{\link{geoEnvAccuracy}()},
 \code{\link{humanDetection}()},
+\code{\link{rangeResolver}()},
 \code{\link{timeAccuracy}()}
 }
 \author{

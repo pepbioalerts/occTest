@@ -6,7 +6,7 @@
         "names": {
           "type": "character",
           "attributes": {},
-          "value": ["toyID", "decimalLongitude", "decimalLatitude", "Exclude", "Reason", "coordIssues_coordMissing_test", "coordIssues_invalidCoord_test", "coordIssues_zeroCoord_test", "coordIssues_coordConv_test", "duplicates_dupExact_test", "duplicates_dupGrid_test", "coordIssues_wrongHabitat_test", "countryStatusRange_wrongNTV_test", "countryStatusRange_wrongCTRY_test", "countryStatusRange_wrongINV_test", "countryStatusRange_score", "centroidDetection_BIEN_test", "centroidDetection_CoordinateCleaner_test", "centroidDetection_score", "humanDetection_HumanInfluence_test", "humanDetection_UrbanAreas_test", "humanDetection_score", "institutionLocality_fromBotanicLocalityName_test", "institutionLocality_fromCoordinates_test", "institutionLocality_score", "landUse_wrongLU_test", "landUse_score", "geoOutliers_alphaHull_test", "geoOutliers_distance_test", "geoOutliers_median_test", "geoOutliers_quantileSamplingCorr_test", "geoOutliers_Grubbs_test", "geoOutliers_Dixon_test", "geoOutliers_Rosner_test", "geoOutliers_mcp_test", "geoOutliers_score", "envOutliers_missingEnv_test", "envOutliers_bxp_test", "envOutliers_Grubbs_test", "envOutliers_Dixon_test", "envOutliers_Rosner_test", "envOutliers_jack_test", "envOutliers_lof_test", "geoenvLowAccuracy_lattice_test", "geoenvLowAccuracy_percDiffCell_test", "geoenvLowAccuracy_envDiff_test", "geoenvLowAccuracy_elevDiff_test", "geoenvLowAccuracy_score", "timeAccuracy_noDate_test", "timeAccuracy_noDateFormatKnown_test", "timeAccuracy_outDateRange_test", "timeAccuracy_score"]
+          "value": ["toyID", "decimalLongitude", "decimalLatitude", "Exclude", "Reason", "coordIssues_coordMissing_test", "coordIssues_invalidCoord_test", "coordIssues_zeroCoord_test", "coordIssues_coordConv_test", "duplicates_dupExact_test", "duplicates_dupGrid_test", "coordIssues_wrongHabitat_test", "countryStatusRange_wrongNTV_test", "countryStatusRange_wrongCTRY_test", "countryStatusRange_wrongINV_test", "countryStatusRange_score", "rangeResolver_userCountry_test", "rangeResolver_bRacatus_test", "rangeResolver_score", "centroidDetection_BIEN_test", "centroidDetection_CoordinateCleaner_test", "centroidDetection_score", "humanDetection_HumanInfluence_test", "humanDetection_UrbanAreas_test", "humanDetection_score", "institutionLocality_fromBotanicLocalityName_test", "institutionLocality_fromCoordinates_test", "institutionLocality_score", "landUse_wrongLU_test", "landUse_score", "geoOutliers_alphaHull_test", "geoOutliers_distance_test", "geoOutliers_median_test", "geoOutliers_quantileSamplingCorr_test", "geoOutliers_Grubbs_test", "geoOutliers_Dixon_test", "geoOutliers_Rosner_test", "geoOutliers_mcp_test", "geoOutliers_score", "envOutliers_missingEnv_test", "envOutliers_bxp_test", "envOutliers_Grubbs_test", "envOutliers_Dixon_test", "envOutliers_Rosner_test", "envOutliers_jack_test", "envOutliers_lof_test", "geoenvLowAccuracy_lattice_test", "geoenvLowAccuracy_percDiffCell_test", "geoenvLowAccuracy_envDiff_test", "geoenvLowAccuracy_elevDiff_test", "geoenvLowAccuracy_score", "timeAccuracy_noDate_test", "timeAccuracy_noDateFormatKnown_test", "timeAccuracy_outDateRange_test", "timeAccuracy_score"]
         },
         "row.names": {
           "type": "integer",
@@ -99,6 +99,21 @@
           "type": "double",
           "attributes": {},
           "value": [0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, "NA", "NA", "NA", "NA", "NA", "NA", 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.6667, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.6667]
+        },
+        {
+          "type": "logical",
+          "attributes": {},
+          "value": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, null, null, null, null, null, null, false, true, false, false, false, false, false, false, false, false, false, false, null]
+        },
+        {
+          "type": "logical",
+          "attributes": {},
+          "value": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "NA"]
         },
         {
           "type": "logical",

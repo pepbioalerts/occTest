@@ -50,9 +50,9 @@ occTest(
 
 \item{inv.ctry}{\emph{character}. Vector with ISO3 code of the countries where species is considered invasive}
 
-\item{resolveAlienCtry}{\emph{logical}. To automatically try to detect  countries for which species is considered native}
+\item{resolveAlienCtry}{\emph{logical}. To automatically try to detect regions where the species is considered alien. (occTest 2.1) It uses reference regions and the package bRacatus, see \link[occTest]{rangeResolver}. Only for plants, and only used together with resolveNativeCtry. Default FALSE}
 
-\item{resolveNativeCtry}{\emph{logical}. To automatically try to detect  countries for which species is considered alien}
+\item{resolveNativeCtry}{\emph{logical}. To automatically try to detect regions where the species is considered native. (occTest 2.1) It uses reference regions and the package bRacatus, see \link[occTest]{rangeResolver}. Only for plants: for other groups provide ntv.ctry and inv.ctry, or reference regions in analysisSettings$rangeResolver$refRegions. Default FALSE}
 
 \item{interactiveMode}{\emph{logical}. Should prompts be ouput for some decisions taken by the workflow? Deafult FALSE,}
 
@@ -74,6 +74,20 @@ The names of the columns in the output object have the following naming conventi
 $AnalysisType$_$SpecificTest$_value: numeric or logical. Shows the quantitative result of the test (sometimes the same as in the result of the _test) \cr
 $AnalysisType$_$SpecificTest$_test: logical Shows whether the occurrence passes or not the test, being TRUE a flag for a wrong record and NA indicating that the test was not performed on that record. \cr
 $AnalysisType$_$SpecificTest$_comment: character. Shows some comments related to the specific test.\cr
+(occTest 2.1) The range status of each record is given in the rangeResolver columns (see \link[occTest]{rangeResolver}): rangeResolver_status indicates whether the record is in the 'native', 'alien' or 'unknown' range of the species, 
+and rangeResolver_statusSource the method that decided it. In the rangeResolver_*_test columns TRUE indicates alien and FALSE native. 
+For the method bRacatus, rangeResolver_bRacatus_nativeSignal and rangeResolver_bRacatus_alienSignal give the signal that the record receives from the native and the alien reference regions, 
+and rangeResolver_bRacatus_comments gives the position of the record in the native and in the alien range ('in', 'in-near', 'out-near' or 'out', being 'near' close to the border). These columns are informative and are not used by \link[occTest]{occFilter}. 
+The settings in analysisSettings$rangeResolver allow to exclude the records in native or alien ranges from the analysis (excludeNativeRanges, excludeAlienRanges), 
+and to perform the tests separately for the records in native, alien and unknown ranges (testByRangeStatus). 
+With testByRangeStatus, unknownTestGroup decides how the records in unknown ranges are tested: in their own group ('separate', default), 
+with the native or the alien records according to the highest of their bRacatus signals ('closest'; without alien reference regions this is the native group, even if inv.ctry is given, 
+and records without signals or with equal signals stay in their own group), or always with the 'native' or the 'alien' records. 
+The status of the records does not change: when unknownTestGroup is not 'separate', the group in which each record was tested is given in the column rangeResolver_analysisGroup. 
+A warning at the start explains the consequences of 'closest'. 
+A message at the start summarises how the ranges are resolved, excluded and tested with the settings given. It does not depend on \code{verbose}: 
+switch it off with analysisSettings$rangeResolver$verboseRange = FALSE. 
+Records in unknown ranges are excluded with analysisSettings$countryStatusRange$excludeUnknownRanges. \cr
 Examples: HumanDetection_HumanInfluence_value gives you the score of current human influence in the record HumanDetection_HumanInfluence_test gives you whether we consider the former value an error/bias (TRUE) or not (FALSE) HumanDetection_HumanInfluence_comment gives you a commen that give further detail on the analysis. In this case that the threshold of 45 was used for the test. HumanDetection_score summarizes all the other HumanDetection tests and outputs a value from 0 to 1. A value of 0.5 would indicate that half of the tests used indicate that is an a Human signal in the record.
 }
 \examples{

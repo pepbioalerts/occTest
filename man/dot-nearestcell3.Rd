@@ -36,6 +36,7 @@ Other analysis:
 \code{\link{duplicatesexcludeAnalysis}()},
 \code{\link{geoEnvAccuracy}()},
 \code{\link{humanDetection}()},
+\code{\link{rangeResolver}()},
 \code{\link{timeAccuracy}()}
 }
 \author{

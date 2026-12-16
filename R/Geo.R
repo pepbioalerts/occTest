@@ -20,11 +20,16 @@
                            .countries.shapefile=NULL,
                            .points.crs=NULL,
                            ctryNameField=NULL,verbose=FALSE){  
-  if (is.null(.countries.shapefile)) {   .countries.shapefile = sf::st_as_sf(rnaturalearthdata::countries110) ;  ctryNameField ='ISO_A3'}
+  #(occTest 2.1) bug fix: the field was 'ISO_A3', which does not exist in rnaturalearthdata (lower case names), so this
+  #(occTest 2.1) default always failed. We use iso_a3_eh: iso_a3 is '-99' for France and Norway in Natural Earth
+  if (is.null(.countries.shapefile)) {   .countries.shapefile = sf::st_as_sf(rnaturalearthdata::countries110) ;  ctryNameField ='iso_a3_eh'}
   if (!inherits(.countries.shapefile,'sf')) {stop (".countries shapefile not loaded ")}
   if (is.null(.points.crs)) {.points.crs <- sf::st_crs(.countries.shapefile); if(verbose) print (paste ('ASSUMING points in projection'))}
   sp.xydat <- sf::st_as_sf(xydat,coords=c(xf,yf),crs = .points.crs)
-  sf::sf_use_s2(F)
+  #(occTest 2.1) restore the user's s2 setting when leaving the function (it was changed for the whole R session)
+  old.s2 = sf::sf_use_s2()
+  on.exit(suppressMessages(sf::sf_use_s2(old.s2)), add = TRUE)
+  suppressMessages(sf::sf_use_s2(F))
   overlay.sp.xydat <- suppressMessages (as.data.frame (sf::st_join(sp.xydat,.countries.shapefile)))
   country_ext = as.character (overlay.sp.xydat[, ctryNameField])
   country_ext

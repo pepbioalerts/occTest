@@ -15,8 +15,8 @@
 #' @param r.dem \emph{SpatRaster} object. Elevation data (in meters).
 #' @param ntv.ctry \emph{character}. Vector with ISO3 code of the countries where species is considered native
 #' @param inv.ctry \emph{character}. Vector with ISO3 code of the countries where species is considered invasive 
-#' @param resolveAlienCtry \emph{logical}. To automatically try to detect  countries for which species is considered native
-#' @param resolveNativeCtry \emph{logical}. To automatically try to detect  countries for which species is considered alien
+#' @param resolveAlienCtry \emph{logical}. To automatically try to detect regions where the species is considered alien. (occTest 2.1) It uses reference regions and the package bRacatus, see \link[occTest]{rangeResolver}. Only for plants, and only used together with resolveNativeCtry. Default FALSE
+#' @param resolveNativeCtry \emph{logical}. To automatically try to detect regions where the species is considered native. (occTest 2.1) It uses reference regions and the package bRacatus, see \link[occTest]{rangeResolver}. Only for plants: for other groups provide ntv.ctry and inv.ctry, or reference regions in analysisSettings$rangeResolver$refRegions. Default FALSE
 #' @param interactiveMode \emph{logical}. Should prompts be ouput for some decisions taken by the workflow? Deafult FALSE,
 #' @param verbose \emph{logical}. Print workflow information? Default to FALSE
 #' @param doParallel \emph{logical}. Should some operations be run in parellel when possible? Default to FALSE
@@ -28,6 +28,20 @@
 #' $AnalysisType$_$SpecificTest$_value: numeric or logical. Shows the quantitative result of the test (sometimes the same as in the result of the _test) \cr
 #' $AnalysisType$_$SpecificTest$_test: logical Shows whether the occurrence passes or not the test, being TRUE a flag for a wrong record and NA indicating that the test was not performed on that record. \cr
 #' $AnalysisType$_$SpecificTest$_comment: character. Shows some comments related to the specific test.\cr
+#' (occTest 2.1) The range status of each record is given in the rangeResolver columns (see \link[occTest]{rangeResolver}): rangeResolver_status indicates whether the record is in the 'native', 'alien' or 'unknown' range of the species, 
+#' and rangeResolver_statusSource the method that decided it. In the rangeResolver_*_test columns TRUE indicates alien and FALSE native. 
+#' For the method bRacatus, rangeResolver_bRacatus_nativeSignal and rangeResolver_bRacatus_alienSignal give the signal that the record receives from the native and the alien reference regions, 
+#' and rangeResolver_bRacatus_comments gives the position of the record in the native and in the alien range ('in', 'in-near', 'out-near' or 'out', being 'near' close to the border). These columns are informative and are not used by \link[occTest]{occFilter}. 
+#' The settings in analysisSettings$rangeResolver allow to exclude the records in native or alien ranges from the analysis (excludeNativeRanges, excludeAlienRanges), 
+#' and to perform the tests separately for the records in native, alien and unknown ranges (testByRangeStatus). 
+#' With testByRangeStatus, unknownTestGroup decides how the records in unknown ranges are tested: in their own group ('separate', default), 
+#' with the native or the alien records according to the highest of their bRacatus signals ('closest'; without alien reference regions this is the native group, even if inv.ctry is given, 
+#' and records without signals or with equal signals stay in their own group), or always with the 'native' or the 'alien' records. 
+#' The status of the records does not change: when unknownTestGroup is not 'separate', the group in which each record was tested is given in the column rangeResolver_analysisGroup. 
+#' A warning at the start explains the consequences of 'closest'. 
+#' A message at the start summarises how the ranges are resolved, excluded and tested with the settings given. It does not depend on \code{verbose}: 
+#' switch it off with analysisSettings$rangeResolver$verboseRange = FALSE. 
+#' Records in unknown ranges are excluded with analysisSettings$countryStatusRange$excludeUnknownRanges. \cr
 #' Examples: HumanDetection_HumanInfluence_value gives you the score of current human influence in the record HumanDetection_HumanInfluence_test gives you whether we consider the former value an error/bias (TRUE) or not (FALSE) HumanDetection_HumanInfluence_comment gives you a commen that give further detail on the analysis. In this case that the threshold of 45 was used for the test. HumanDetection_score summarizes all the other HumanDetection tests and outputs a value from 0 to 1. A value of 0.5 would indicate that half of the tests used indicate that is an a Human signal in the record.
 #' @examples
 #' \donttest{
@@ -171,6 +185,34 @@ occTest = function(
   excludeUnknownRanges = analysisSettings$countryStatusRange$excludeUnknownRanges
   excludeNotmatchCountry = analysisSettings$countryStatusRange$excludeNotmatchCountry
   doCountryRecordAnalysis = analysisSettings$countryStatusRange$doCountryRecordAnalysis
+  #(occTest 2.1) settings to resolve the range status of the records (see rangeResolver).
+  #(occTest 2.1) settings lists created with previous versions lack this block (or some keys): defaults are used
+  rangeResolverDefaults = list (doRangeResolver=TRUE, methodRangeResolver='all', refRegions='wcvp',
+                                th.native=0.75, th.alien=0.25, th.signal.native=0.05, th.signal.alien=0.05, th.border.km=50,
+                                excludeNativeRanges=FALSE, excludeAlienRanges=FALSE, testByRangeStatus=FALSE,
+                                unknownTestGroup='separate', verboseRange=TRUE)
+  if (is.null(analysisSettings$rangeResolver)) analysisSettings$rangeResolver = list ()
+  for (i in names (rangeResolverDefaults)){
+    if (is.null(analysisSettings$rangeResolver[[i]])) analysisSettings$rangeResolver[[i]] = rangeResolverDefaults[[i]]
+  }
+  doRangeResolver = isTRUE (analysisSettings$rangeResolver$doRangeResolver)
+  methodRangeResolver = analysisSettings$rangeResolver$methodRangeResolver
+  refRegions = analysisSettings$rangeResolver$refRegions
+  th.native = analysisSettings$rangeResolver$th.native
+  th.alien = analysisSettings$rangeResolver$th.alien
+  th.signal.native = analysisSettings$rangeResolver$th.signal.native
+  th.signal.alien = analysisSettings$rangeResolver$th.signal.alien
+  th.border.km = analysisSettings$rangeResolver$th.border.km
+  excludeNativeRanges = isTRUE (analysisSettings$rangeResolver$excludeNativeRanges)
+  excludeAlienRanges = isTRUE (analysisSettings$rangeResolver$excludeAlienRanges)
+  testByRangeStatus = isTRUE (analysisSettings$rangeResolver$testByRangeStatus)
+  #(occTest 2.1) group in which the records in unknown ranges are tested when testByRangeStatus is TRUE (an unknown option stops here)
+  unknownTestGroup = match.arg (analysisSettings$rangeResolver$unknownTestGroup, c('separate','closest','native','alien'))
+  #(occTest 2.1) the option resolved is kept in the settings (match.arg accepts abbreviations), as the guide below reads it from there
+  analysisSettings$rangeResolver$unknownTestGroup = unknownTestGroup
+  #(occTest 2.1) tell the user how the ranges will be treated with these settings (switch off with verboseRange), and warn about 'closest'
+  .rangeResolver_guide (analysisSettings, ntv.ctry=ntv.ctry, inv.ctry=inv.ctry,
+                        resolveNative=resolveNativeCtry, resolveAlien=resolveAlienCtry)
   
   doCentroidDetection = analysisSettings$centroidDetection$doCentroidDetection
   methodCentroidDetection = analysisSettings$centroidDetection$methodCentroidDetection
@@ -282,38 +324,12 @@ occTest = function(
   tictoc::toc()
   
   ### STEP 1b [OPTIONAL]: Automatically solve native or invasive range  =====
-  #### NOT IMPLEMENTED YET !!!!!!!!! 
-  #whatever the want we are going to set it to False from now
-  if (any (c(interactiveMode,resolveNativeCtry,resolveAlienCtry))) 
-    message('Automatic resolving of native and non-native ranges not implemented yet')
+  #(occTest 2.1) the range status (native, alien, unknown) of the records is now resolved in STEP 6 by rangeResolver(),
+  #(occTest 2.1) once the records without valid coordinates and the duplicates have been filtered.
+  #(occTest 2.1) resolveNativeCtry and resolveAlienCtry are no longer forced to FALSE. The previous code calling
+  #(occTest 2.1) nativeStatusCtry (based on the abandoned originr package, never active) was removed
+  if (interactiveMode) message('Interactive mode not implemented yet')
   interactiveMode= FALSE
-  resolveNativeCtry = FALSE
-  resolveAlienCtry = FALSE
-  #set timer
-  #tictoc::tic('Resolve native and invasive countries')
-  #automatically resolve invasive and native countries for target species(not implemented yet)
-  # if(interactiveMode & is.null(ntv.ctry)){
-  #   resolveNativeCtry = if(interactive()) utils::askYesNo(default = FALSE,msg = "You have not provided countries for the species native range. Do you want to infer from global databases?")
-  # }
-  # if(interactiveMode & is.null(inv.ctry)){
-  #   resolveAlienCtry = if(interactive()) utils::askYesNo(default = FALSE,msg = "You have not provided countries for the species alien range. Do you want to infer from global databases?")
-  # }
-  # if(any(resolveNativeCtry,resolveAlienCtry)){
-  #   if(verbose){message("**** RESOLIVNG NATIVE AND INVASIVE RANGES ****")}
-  #   xydatTemporary = dat[,c(x.field,y.field)]
-  #   xydatTemporary = xydatTemporary[stats::complete.cases(xydatTemporary),]
-  #   checkCountries = nativeStatusCtry(spName = sp.name, xydat=xydatTemporary, resolveNative = resolveNativeCtry, resolveAlien = resolveAlienCtry ,verbose = verbose)
-  #   if(resolveNativeCtry){
-  #     ntv.ctry = c(ntv.ctry,checkCountries$ntvCtry)
-  #     ntv.ctry = unique(ntv.ctry)
-  #   }
-  #   if(resolveAlienCtry){
-  #     inv.ctry = c(inv.ctry,checkCountries$invCtry)
-  #     inv.ctry = unique(inv.ctry)
-  #   }
-  #   
-  # }
-  #tictoc::toc()
   
   if(verbose){message("**** FILTERING PHASE STARTED  ****")}
   
@@ -604,13 +620,68 @@ occTest = function(
                                         cfsf = countryfield.shapefile,
                                         .points.crs =
                                           points.crs,
-                                        excludeUnknownRanges = excludeUnknownRanges,
+                                        #(occTest 2.1) records in unknown ranges are excluded below, once the range
+                                        #(occTest 2.1) status is resolved by rangeResolver (if it is not performed, they are excluded here as before)
+                                        excludeUnknownRanges = (excludeUnknownRanges & !doRangeResolver),
                                         excludeNotmatchCountry =
                                           excludeNotmatchCountry,
                                         doRangeAnalysis = doRangeAnalysis,
                                         verbose = TRUE)
   if (nrow(Analysis.F$stay)!= 0 ) dat.Q.FALSE = Analysis.F$stay 
   dat = Analysis.F$continue
+  
+  #(occTest 2.1) resolve the range status of the records: native, alien or unknown (columns rangeResolver_*)
+  if (nrow (dat) > 0) {
+    if(verbose) message('Resolving range status (native, alien, unknown) started...')
+    rangeStatus = rangeResolver (df = dat,
+                                 xf = x.field,
+                                 yf = y.field,
+                                 sp.name = sp.name,
+                                 .ntv.ctry = ntv.ctry,
+                                 .inv.ctry = inv.ctry,
+                                 .countries.shapefile = countries.shapefile,
+                                 cfsf = countryfield.shapefile,
+                                 .points.crs = points.crs,
+                                 method = methodRangeResolver,
+                                 refRegions = refRegions,
+                                 resolveNative = resolveNativeCtry,
+                                 resolveAlien = resolveAlienCtry,
+                                 th.native = th.native,
+                                 th.alien = th.alien,
+                                 th.signal.native = th.signal.native,
+                                 th.signal.alien = th.signal.alien,
+                                 th.border.km = th.border.km,
+                                 do = doRangeResolver,
+                                 verbose = verbose)
+    dat = cbind (dat, rangeStatus)
+    #(occTest 2.1) exclusion from subsequent analysis of the records in unknown, native or alien ranges (user settings)
+    excludeByRange = rep (FALSE, nrow (dat))
+    if (doRangeResolver) {
+      #records in unknown ranges are only excluded if the range status could be resolved for some record
+      anyRangeResolved = any (!is.na (dat$rangeResolver_statusSource))
+      if (excludeUnknownRanges & !anyRangeResolved) warning ('excludeUnknownRanges not applied: the range status could not be resolved for any record. Provide ntv.ctry, inv.ctry or reference regions')
+      if (excludeUnknownRanges & anyRangeResolved) {
+        idRange = which (dat$rangeResolver_status == 'unknown')
+        dat$Reason [idRange] = "XY in not in invasive or native ranges"
+        excludeByRange [idRange] = TRUE
+      }
+      if (excludeNativeRanges) {
+        idRange = which (dat$rangeResolver_status == 'native')
+        dat$Reason [idRange] = "XY in native range (excluded by user settings)"
+        excludeByRange [idRange] = TRUE
+      }
+      if (excludeAlienRanges) {
+        idRange = which (dat$rangeResolver_status == 'alien')
+        dat$Reason [idRange] = "XY in alien range (excluded by user settings)"
+        excludeByRange [idRange] = TRUE
+      }
+    }
+    if (any (excludeByRange)) {
+      dat$Exclude [excludeByRange] = 1
+      dat.Q.R = dat [excludeByRange,]
+      dat = dat [!excludeByRange,]
+    }
+  }
   
   #check outputs and escape ifneedbe //
   status.out= .status.tracker.and.escaping(
@@ -633,6 +704,10 @@ occTest = function(
   tictoc::tic('Analysis phase:')
   if(verbose){message("**** ANALYSIS PHASE STARTED  ****")}
   #ANALYSIS ELEMENTS
+  #(occTest 2.1) the analysis elements are now inside a local function (runTests), so that they can be run on all the
+  #(occTest 2.1) records together (as before) or separately for the records in native, alien and unknown ranges.
+  #(occTest 2.1) The code of the elements is unchanged (and its indentation is kept)
+  runTests = function (dat) {
   ### ELEMENT : CENTROID ISSUE DETECTION
   tictoc::tic('Centroid detection')
   if(verbose) message('Centroid detection started ...')
@@ -748,6 +823,32 @@ occTest = function(
   
   df.qualityAssessment = dplyr::bind_cols(list.analysis)
   row.names(df.qualityAssessment)= NULL
+  return (df.qualityAssessment)
+  } #(occTest 2.1) end of runTests
+  
+  #(occTest 2.1) tests on all the records together (default, as before)...
+  splitByRange = testByRangeStatus & doRangeResolver
+  if (!splitByRange) df.qualityAssessment = runTests (dat)
+  #(occTest 2.1) ...or separately for the records in each range status, e.g. outliers are identified within the
+  #(occTest 2.1) native range and within the alien range. Results are then put back together in the original order
+  if (splitByRange) {
+    #(occTest 2.1) the records in unknown ranges can be tested with the native or the alien records (unknownTestGroup).
+    #(occTest 2.1) Their status does not change: the group used is given in an additional column
+    analysisGroup = .rangeResolver_analysisGroup (dat, unknownTestGroup)
+    if (unknownTestGroup != 'separate') dat$rangeResolver_analysisGroup = analysisGroup
+    statusGroups = split (1:nrow (dat), analysisGroup)
+    listByStatus = lapply (names (statusGroups), function (g) {
+      message (paste0 ('Analysis of records in the ', g, ' group (N=', length (statusGroups[[g]]), ') ...'))
+      runTests (dat [statusGroups[[g]],,drop=FALSE])
+    })
+    df.qualityAssessment = dplyr::bind_rows (listByStatus)
+    df.qualityAssessment = df.qualityAssessment [order (unlist (statusGroups)),,drop=FALSE]
+    #the order of the columns of some tests differs when they are not performed (e.g. few records): we use the
+    #order of the columns of the group with more records
+    colsOrder = names (listByStatus [[which.max (lengths (statusGroups))]])
+    df.qualityAssessment = df.qualityAssessment [,c(colsOrder, setdiff (names (df.qualityAssessment), colsOrder)),drop=FALSE]
+    row.names(df.qualityAssessment)= NULL
+  }
   
   #timer for the analytic processes
   tictoc::toc()
@@ -799,9 +900,10 @@ occTest = function(
     #(occTest 2.0) also drop the new optional spatial inputs to save memory
     analysisSettings$humanDetection$urbanAreas<-NULL
     analysisSettings$centroidDetection$centroidData<-NULL
+    #(occTest 2.1) drop the reference regions provided by the user (spatial objects). The name of a database is kept
+    if (!is.character (analysisSettings$rangeResolver$refRegions)) analysisSettings$rangeResolver$refRegions<-NULL
+    #(occTest 2.1) removed the lines for humanAnalysis and rangeAnalysis: old names of humanDetection and countryStatusRange (see above)
     analysisSettings$landSurfacePol<-NULL
-    analysisSettings$humanAnalysis$methodHyperHumanDetection<-NULL
-    analysisSettings$rangeAnalysis$countries.shapefile<-NULL
   }
   
   

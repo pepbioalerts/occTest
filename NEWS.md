@@ -1,3 +1,41 @@
+# occTest 2.1.0
+
+All code changes are marked in the sources with comments containing `(occTest 2.1)`.
+
+## Native, alien or unknown range of the records
+
+* New function `rangeResolver()`. It identifies whether each record is in the native range, in the alien range or in a range of unknown status for the species. It replaces `nativeStatusCtry()`, which relied on the abandoned `originr` package and was never active. Two methods are used:
+  * `userCountry`: the countries given in `ntv.ctry` and `inv.ctry`.
+  * `bRacatus`: the probability of being native estimated with the method of Arlé et al. (2021) <doi:10.1111/2041-210X.13629>, from reference regions. The regions are either given by the user (`analysisSettings$rangeResolver$refRegions`) or retrieved for the species when `resolveNativeCtry` / `resolveAlienCtry` are `TRUE` (by default from the World Checklist of Vascular Plants).
+* The user countries decide the status first. bRacatus only decides the records that the user countries leave as unknown.
+* Decision of the `bRacatus` method. A record inside a native region is native and a record inside an alien region is alien. For the other records (outside the regions, or inside both kinds), a record is native if its probability of being native is at least `th.native` and its signal from the native regions is at least `th.signal.native`. It is alien if the probability is at most `th.alien` and its signal from the alien regions is at least `th.signal.alien`. Otherwise it is unknown. Without alien reference regions no record is considered alien: records far from the native regions are unknown.
+* The signals of bRacatus are made relative to the reference regions (1 = signal inside them) instead of to the record with the highest signal in the dataset. In a dataset without records in the native range, bRacatus alone would consider native the record nearest to it, even thousands of km away.
+* The comments of the `bRacatus` method give the position of the record in the native and in the alien range, with its signal and its distance to the border of the range: `in`, `in-near` (inside, near the border), `out-near` (outside, near the border) or `out`. Near is `th.border.km` or less (default 50 km).
+* `occTest()` output has new columns: `rangeResolver_userCountry_value/_test/_comments`, `rangeResolver_bRacatus_value/_test/_comments`, `rangeResolver_bRacatus_nativeSignal`, `rangeResolver_bRacatus_alienSignal`, `rangeResolver_score`, `rangeResolver_status` (`native`, `alien` or `unknown`) and `rangeResolver_statusSource`. In the `_test` columns `TRUE` means alien and `FALSE` native. These columns are informative: `occFilter()` does not use them. The `countryStatusRange_*` columns are unchanged.
+* New settings in `analysisSettings$rangeResolver`:
+  * `excludeNativeRanges`, `excludeAlienRanges`: exclude the records in the native or in the alien range from the analysis.
+  * `testByRangeStatus`: perform the tests separately for the records in native, alien and unknown ranges (e.g. outliers are identified within each range).
+  * `unknownTestGroup`: with `testByRangeStatus`, the group in which the records in unknown ranges are tested. `'separate'` (default): their own group. `'closest'`: with the native or the alien records, according to the highest of their bRacatus signals (records without signals, or with equal signals, stay in their own group; without alien reference regions the closest range is always the native one). `'native'` or `'alien'`: always with those records. `rangeResolver_status` does not change: the group used is given in the new column `rangeResolver_analysisGroup`, only present when the option is not `'separate'`. With `'closest'`, a warning at the start of `occTest()` explains what will be done, or why the option has no effect with the settings given.
+  * `verboseRange`: `occTest()` now prints at the start a summary of how the ranges are treated with the settings given: source of the range status, records excluded because of their range, and whether the tests are performed together or separately. It is printed by default, also when `verbose = FALSE`. Use `verboseRange = FALSE` to hide it (the warning of `'closest'` is not affected).
+  * `doRangeResolver`, `methodRangeResolver`, `refRegions`, `th.native`, `th.alien`, `th.signal.native`, `th.signal.alien`, `th.border.km`.
+* `analysisSettings$countryStatusRange$excludeUnknownRanges` now uses the resolved status, so it also works when only `ntv.ctry` or only `inv.ctry` is given, and a record resolved by bRacatus is not excluded.
+* `resolveNativeCtry` and `resolveAlienCtry` in `occTest()` are now active (they were forced to `FALSE`). The model of bRacatus needs native regions, so `resolveAlienCtry = TRUE` alone does not resolve any record.
+* `set_testTypes()` has a new argument `rangeResolver`.
+
+* Reference regions given by the user (`refRegions`) are more flexible: names are not case sensitive, `Presence` and `Alien` are optional, and bare geometries (`sfc`), terra and sp objects are accepted. Bare geometries were ignored by bRacatus, which made every record alien.
+* Automatic retrieval of reference regions (`resolveNativeCtry`, `resolveAlienCtry`) is only available for plants. This is now stated in the documentation and in a message when the package is loaded. For other groups, give `ntv.ctry` / `inv.ctry` or reference regions, e.g. from IUCN range maps with `bRacatus::rangeMaps()` (see `?rangeResolver`).
+* The vignette has a new example (Example 6) on native, alien and unknown ranges: ranges from countries, from WCVP (plants) or from the user's own polygons, how the bRacatus method decides, the position of the records in the comments, the thresholds, and the options of the workflow. Example 2 of the vignette and the README used old names of the settings blocks (`rangeAnalysis` instead of `countryStatusRange`, `humanAnalysis` instead of `humanDetection`), so the countries and the human influence threshold given there were ignored. The name of the column with the reported country was also misspelled.
+
+## Country codes
+
+* The default field of the countries layer is now `iso_a3_eh` instead of `iso_a3` (`analysisSettings$countryStatusRange$countryfield.shapefile`). In Natural Earth, `iso_a3` is `-99` for France and Norway (still the case in Natural Earth 5.1.2 and rnaturalearth 1.2.0), so records there never matched `ntv.ctry` / `inv.ctry` and were flagged by `wrongNTV` / `wrongINV`. **Results change for records in France and Norway.**
+* `countryStatusRangeAnalysis()` without a countries layer always failed: the default field name (`ISO_A3`) does not exist in rnaturalearthdata, and the coordinate fields were not passed. It now works, uses `iso_a3_eh`, and no longer changes the user's `sf::sf_use_s2()` setting.
+
+## bRacatus is an optional package
+
+* The original bRacatus is no longer maintained and was archived on CRAN. The `bRacatus` method needs the maintained fork, which is only on GitHub: `remotes::install_github('pepbioalerts/bRacatus')`. It is listed in Suggests.
+* Without bRacatus, `rangeResolver()` still resolves the status from the user countries; the bRacatus columns are `NA` and the comments say why.
+
 # occTest 2.0.0
 
 All code changes are marked in the sources with comments containing `(occTest 2.0)`.

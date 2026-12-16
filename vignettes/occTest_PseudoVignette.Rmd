@@ -81,7 +81,7 @@ my_table_Settings <- set_tableNames(x.field = 'MAPX',
                                     y.field = 'MAPY',
                                     t.field = 'DATE',
                                     l.field = 'LOCALITYNAME',
-                                    c.field = 'CONTRYRECORD',
+                                    c.field = 'COUNTRYRECORD',
                                     e.field = 'ELEVATION',
                                     a.field =c('UNCERTAINTY_X_M','UNCERTAINTY_Y_M'))
 my_analysis_settings <- set_testTypes(geoenvLowAccuracy = T)
@@ -101,9 +101,9 @@ occ_species_test <- occTest(sp.name = 'Genus_species',
 default_settings <- defaultSettings()
 my_analysis_settings <- default_settings$analysisSettings
 #modify some analysis table parameters
-my_analysis_settings$humanAnalysis$th.human.influence <-50
-my_analysis_settings$rangeAnalysis$countries.shapefile <-pol_ctry
-my_analysis_settings$rangeAnalysis$countryfield.shapefile <- 'ISO'
+my_analysis_settings$humanDetection$th.human.influence <-50
+my_analysis_settings$countryStatusRange$countries.shapefile <-pol_ctry
+my_analysis_settings$countryStatusRange$countryfield.shapefile <- 'ISO'
 my_analysis_settings$geoenvLowAccuracy$doGeoEnvAccuracy <- F
 my_analysis_settings$envOutliers$methodEnvOutliers <- "grubbs"
 #run occTest with my new parameters
@@ -165,6 +165,137 @@ myNewTest <- data.frame (humanDetection_myInventedTest_test=sample (c(T,F),repla
 out_test_newAdded <- reTest(occTest_result = out_qupe, my_new_test =  myNewTest)
 df_compare <- data.frame (new_score= out_test_newAdded$humanDetection_score ,old_score = out_qupe$humanDetection_score)
 head (df_compare)
+```
+
+## Example 6: Native, alien and unknown ranges
+Records in the native range of a species and records of introduced populations often need a different treatment. For instance, a record far from the rest in environmental space can be an error in the native range, but a real new population in the alien range. occTest identifies whether each record is in the native range, in the alien range or in a range of unknown status for the species (function `rangeResolver()`, called by `occTest()`), with two methods:
+
+- `userCountry`: the countries given by the user in `ntv.ctry` and `inv.ctry` (ISO3 codes).
+- `bRacatus`: reference regions of the native and the alien range (checklists or range maps), with the method of Arlé et al. (2021) <https://doi.org/10.1111/2041-210X.13629>.
+
+The countries decide first: bRacatus only decides the records that the countries leave as unknown. The results are in the columns `rangeResolver_*`, and the final decision in `rangeResolver_status` (`native`, `alien` or `unknown`) and `rangeResolver_statusSource` (the method that decided it). These columns describe the records: `occFilter()` does not use them as evidence of error.
+
+### Ranges from countries
+This is what Example 2 does with `ntv.ctry = 'ESP'` and `inv.ctry = 'FRA'`: records in Spain are native, records in France are alien, and the rest (here, one record in Andorra) are unknown. It does not need any other package.
+
+```r
+table(occ_species_test$rangeResolver_status)
+head(occ_species_test[, c('rangeResolver_userCountry_comments', 'rangeResolver_status')])
+```
+
+### Ranges from reference regions (bRacatus)
+The `bRacatus` method needs the package bRacatus. The original package is no longer maintained, so occTest uses a maintained fork available on GitHub:
+
+```r
+remotes::install_github('pepbioalerts/bRacatus')
+```
+
+For **vascular plants**, occTest can retrieve the native and the alien regions of the species from the World Checklist of Vascular Plants (WCVP). The first time, WCVP is downloaded (about 90 MB, kept in a cache). Automatic retrieval is only available for plants: for other groups, give countries or your own reference regions.
+
+```r
+out_qupe_ranges <- occTest(sp.name = 'Quercus petraea',
+                           sp.table = occ_data_qupe,
+                           r.env = renv,
+                           resolveNativeCtry = TRUE,   # native regions from WCVP (needed)
+                           resolveAlienCtry = TRUE)    # alien regions from WCVP
+table(out_qupe_ranges$rangeResolver_status)
+```
+
+For **any group**, you can give your own polygons of the native and the alien range, in a list with the elements `Native` (needed) and `Alien` (optional). Each element can be an sf, terra or sp object, in any projection.
+
+```r
+my_analysis_settings <- defaultSettings()$analysisSettings
+my_analysis_settings$rangeResolver$refRegions <- list(Native = pol_ctry[pol_ctry$ISO == 'ESP', ],
+                                                      Alien = pol_ctry[pol_ctry$ISO == 'FRA', ])
+occ_species_regions <- occTest(sp.name = 'Genus_species',
+                               sp.table = occ_species_raw,
+                               r.env = ras_env,
+                               tableSettings = my_table_Settings,
+                               analysisSettings = my_analysis_settings,
+                               r.dem = ras_dem)
+table(occ_species_regions$rangeResolver_status)
+```
+
+A range map with the native and the alien range in one layer (e.g. IUCN or BirdLife maps) can be split with `bRacatus::rangeMaps()`, using the field `legend` or the field `origin`:
+
+```r
+my_analysis_settings$rangeResolver$refRegions <- bRacatus::rangeMaps(my_range_map, biogeo = 'origin', native = 1, alien = 3)
+```
+
+If you also give `ntv.ctry` or `inv.ctry`, the countries decide the records in the countries listed, and the reference regions decide the rest.
+
+### How the bRacatus method decides
+Each record receives a **signal** from the native regions and a signal from the alien regions (columns `rangeResolver_bRacatus_nativeSignal` and `rangeResolver_bRacatus_alienSignal`). The signal goes from 0 to 1: it is high inside the regions and decreases with the distance to them. As a guide, for a region of the size of Spain it is about 0.7 just outside the region, 0.3 at 700 km and 0.05 at 1400 km. bRacatus combines both signals in a probability of being native (`rangeResolver_bRacatus_value`). Then:
+
+- A record inside native regions only is **native**, and a record inside alien regions only is **alien**.
+- The other records (outside the regions, or inside both a native and an alien region) are **native** if their probability of being native is at least `th.native` and their native signal is at least `th.signal.native`; **alien** if the probability is at most `th.alien` and their alien signal is at least `th.signal.alien`; and **unknown** otherwise.
+- Without alien regions, no record is alien: the records that are not native are unknown.
+
+### Where is each record?
+The comments of the bRacatus method (`rangeResolver_bRacatus_comments`) give the position of each record in the native range and in the alien range, with its signal and its distance (km) to the border of the range. For instance:
+
+`nativeRange=out; nativeSignal=0.293; nativeBorderKm=139.9; alienRange=in-near; alienSignal=0.538; alienBorderKm=35.3; pNative=0.046; refRegions=wcvp`
+
+The positions are:
+
+Position | Meaning
+---------|--------
+in | inside the range, far from its border
+in-near | inside the range, near its border (`th.border.km` or less, 50 km by default)
+out-near | outside the range, near its border
+out | outside the range, far from its border
+none | no reference regions for that range
+
+Coasts are also borders, but the borders between neighbouring regions of the same range are not. You can use the positions to filter the records further, for instance to keep only the records well inside the native range, or to check the records near the border of the alien range:
+
+```r
+comm <- occ_species_regions$rangeResolver_bRacatus_comments
+well_inside_native <- occ_species_regions[grepl('nativeRange=in;', comm), ]
+near_alien_border <- occ_species_regions[grepl('alienRange=(in|out)-near;', comm), ]
+```
+
+### Tuning the decision
+The thresholds are in `analysisSettings$rangeResolver`:
+
+Setting | Meaning | Default
+--------|---------|--------
+th.native | minimum probability of being native for a record outside the regions to be native | 0.75
+th.alien | maximum probability of being native for a record outside the regions to be alien | 0.25
+th.signal.native | minimum native signal for a record outside the regions to be native. Increase it to consider native only the records closer to the native range | 0.05
+th.signal.alien | minimum alien signal for a record outside the regions to be alien | 0.05
+th.border.km | distance to the border to describe a record as near it in the comments. It does not change the status | 50
+
+```r
+my_analysis_settings$rangeResolver$th.signal.native <- 0.3
+my_analysis_settings$rangeResolver$th.border.km <- 100
+```
+
+### Using the range status in the workflow
+The range status can change how the rest of the tests are performed:
+
+Setting | Effect
+--------|-------
+countryStatusRange$excludeUnknownRanges | exclude the records in unknown ranges from the tests
+rangeResolver$excludeNativeRanges | exclude the records in the native range from the tests
+rangeResolver$excludeAlienRanges | exclude the records in the alien range from the tests
+rangeResolver$testByRangeStatus | perform the tests separately for the records in native, alien and unknown ranges (e.g. outliers are identified within each range)
+rangeResolver$unknownTestGroup | with testByRangeStatus, how the records in unknown ranges are tested: in their own group (`'separate'`, default), with the native or alien records according to their highest bRacatus signal (`'closest'`), or always with the `'native'` or the `'alien'` records
+rangeResolver$verboseRange | print at the start of `occTest()` how the ranges are resolved, excluded and tested with the settings given (default `TRUE`, it does not depend on `verbose`)
+
+The excluded records are kept in the output of `occTest()`, with the reason in the column `Reason`.
+
+With `unknownTestGroup = 'closest'` there are usually only two groups, native and alien. The status of the records is still `unknown`, and the column `rangeResolver_analysisGroup` gives the group in which they were tested. Records without bRacatus signals (e.g. when only countries are given) have no closest range and are tested in their own group. Consider that records far from both ranges also affect the outlier tests of the group they join: `occTest()` gives a warning at the start about it.
+
+```r
+my_analysis_settings$rangeResolver$testByRangeStatus <- TRUE
+occ_species_byRange <- occTest(sp.name = 'Genus_species',
+                               sp.table = occ_species_raw,
+                               r.env = ras_env,
+                               tableSettings = my_table_Settings,
+                               analysisSettings = my_analysis_settings,
+                               r.dem = ras_dem,
+                               ntv.ctry = 'ESP',
+                               inv.ctry = 'FRA')
 ```
 
 # Documentation

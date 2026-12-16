@@ -48,11 +48,36 @@ defaultSettings <- function (){
       ,
       countryStatusRange = list (
         countries.shapefile=sf::st_as_sf (rnaturalearth::ne_countries(scale = 50)),
-        countryfield.shapefile = 'iso_a3',
+        #(occTest 2.1) iso_a3_eh instead of iso_a3: in Natural Earth iso_a3 is '-99' for France and Norway (still the case in v5.1.2)
+        countryfield.shapefile = 'iso_a3_eh',
         doRangeAnalysis=TRUE,
         excludeUnknownRanges= FALSE,
         excludeNotmatchCountry= FALSE,
         doCountryRecordAnalysis=TRUE
+      )
+      ,
+      #(occTest 2.1) resolution of the range status (native, alien, unknown) of the records, see rangeResolver()
+      rangeResolver = list (
+        doRangeResolver=TRUE,
+        methodRangeResolver='all',
+        #reference regions for the bRacatus method: 'wcvp','gift','glonaf' or a list of regions (Presence, Native, Alien)
+        refRegions='wcvp',
+        th.native=0.75,
+        th.alien=0.25,
+        #(occTest 2.1) minimum signal of the native (alien) reference regions for a record outside them to be considered native (alien) by bRacatus
+        #(occTest 2.1) (0.05 is about the signal at 1400 km from a region of the size of Spain, see ?rangeResolver)
+        th.signal.native=0.05,
+        th.signal.alien=0.05,
+        #(occTest 2.1) distance (km) to the border of the range to describe a record as near it in the comments (in-near, out-near)
+        th.border.km=50,
+        excludeNativeRanges=FALSE,
+        excludeAlienRanges=FALSE,
+        testByRangeStatus=FALSE,
+        #(occTest 2.1) with testByRangeStatus, records in unknown ranges are tested in their own group ('separate'), with the native or alien
+        #(occTest 2.1) records according to their highest bRacatus signal ('closest'), or always with the 'native' or the 'alien' records
+        unknownTestGroup='separate',
+        #(occTest 2.1) print at the start of occTest() how the ranges are resolved, excluded and tested with these settings
+        verboseRange=TRUE
       )
       ,
       centroidDetection = list (doCentroidDetection=TRUE,
@@ -169,11 +194,36 @@ fullSettings <- function (){
       ,
       countryStatusRange = list (
         countries.shapefile=rnaturalearth::ne_countries(scale = 50,returnclass = c("sf")),
-        countryfield.shapefile = 'iso_a3',
+        #(occTest 2.1) iso_a3_eh instead of iso_a3: in Natural Earth iso_a3 is '-99' for France and Norway (still the case in v5.1.2)
+        countryfield.shapefile = 'iso_a3_eh',
         doRangeAnalysis=TRUE,
         excludeUnknownRanges= FALSE,
         excludeNotmatchCountry= FALSE,
         doCountryRecordAnalysis=TRUE
+      )
+      ,
+      #(occTest 2.1) resolution of the range status (native, alien, unknown) of the records, see rangeResolver()
+      rangeResolver = list (
+        doRangeResolver=TRUE,
+        methodRangeResolver='all',
+        #reference regions for the bRacatus method: 'wcvp','gift','glonaf' or a list of regions (Presence, Native, Alien)
+        refRegions='wcvp',
+        th.native=0.75,
+        th.alien=0.25,
+        #(occTest 2.1) minimum signal of the native (alien) reference regions for a record outside them to be considered native (alien) by bRacatus
+        #(occTest 2.1) (0.05 is about the signal at 1400 km from a region of the size of Spain, see ?rangeResolver)
+        th.signal.native=0.05,
+        th.signal.alien=0.05,
+        #(occTest 2.1) distance (km) to the border of the range to describe a record as near it in the comments (in-near, out-near)
+        th.border.km=50,
+        excludeNativeRanges=FALSE,
+        excludeAlienRanges=FALSE,
+        testByRangeStatus=FALSE,
+        #(occTest 2.1) with testByRangeStatus, records in unknown ranges are tested in their own group ('separate'), with the native or alien
+        #(occTest 2.1) records according to their highest bRacatus signal ('closest'), or always with the 'native' or the 'alien' records
+        unknownTestGroup='separate',
+        #(occTest 2.1) print at the start of occTest() how the ranges are resolved, excluded and tested with these settings
+        verboseRange=TRUE
       )
       ,
       centroidDetection = list (doCentroidDetection=TRUE,
@@ -290,11 +340,36 @@ minimalSettings <- function (){
       ,
       countryStatusRange = list (
         countries.shapefile=rnaturalearth::ne_countries(scale = 50,returnclass = c("sf")),
-        countryfield.shapefile = 'iso_a3',
+        #(occTest 2.1) iso_a3_eh instead of iso_a3: in Natural Earth iso_a3 is '-99' for France and Norway (still the case in v5.1.2)
+        countryfield.shapefile = 'iso_a3_eh',
         doRangeAnalysis=TRUE,
         excludeUnknownRanges= FALSE,
         excludeNotmatchCountry= FALSE,
         doCountryRecordAnalysis=TRUE
+      )
+      ,
+      #(occTest 2.1) resolution of the range status (native, alien, unknown) of the records, see rangeResolver()
+      rangeResolver = list (
+        doRangeResolver=TRUE,
+        methodRangeResolver='all',
+        #reference regions for the bRacatus method: 'wcvp','gift','glonaf' or a list of regions (Presence, Native, Alien)
+        refRegions='wcvp',
+        th.native=0.75,
+        th.alien=0.25,
+        #(occTest 2.1) minimum signal of the native (alien) reference regions for a record outside them to be considered native (alien) by bRacatus
+        #(occTest 2.1) (0.05 is about the signal at 1400 km from a region of the size of Spain, see ?rangeResolver)
+        th.signal.native=0.05,
+        th.signal.alien=0.05,
+        #(occTest 2.1) distance (km) to the border of the range to describe a record as near it in the comments (in-near, out-near)
+        th.border.km=50,
+        excludeNativeRanges=FALSE,
+        excludeAlienRanges=FALSE,
+        testByRangeStatus=FALSE,
+        #(occTest 2.1) with testByRangeStatus, records in unknown ranges are tested in their own group ('separate'), with the native or alien
+        #(occTest 2.1) records according to their highest bRacatus signal ('closest'), or always with the 'native' or the 'alien' records
+        unknownTestGroup='separate',
+        #(occTest 2.1) print at the start of occTest() how the ranges are resolved, excluded and tested with these settings
+        verboseRange=TRUE
       )
       ,
       centroidDetection = list (doCentroidDetection=TRUE,
@@ -442,6 +517,7 @@ set_writeout <- function (output.dir = NULL,
 #' @description function used to select which types of tests you want in occTest workflow (analysisSet)
 #' @details See occTest::showTests for further information on tests used in the packages
 #' @param countryStatusRange logical. Should this test type be performed?
+#' @param rangeResolver logical. Should the range status (native, alien, unknown) of the records be resolved? (occTest 2.1)
 #' @param centroidDetection logical. Should this test type be performed?
 #' @param humanDetection logical. Should this test type be performed?
 #' @param landUse logical. Should this test type be performed?
@@ -458,6 +534,7 @@ set_writeout <- function (output.dir = NULL,
 #' mySettings_analysis <- set_testTypes(geoenvLowAccuracy=FALSE)
 #' @export
 set_testTypes <- function (countryStatusRange = TRUE,
+                      rangeResolver = TRUE, #(occTest 2.1)
                       centroidDetection = TRUE,
                       humanDetection = TRUE,
                       landUse = TRUE,

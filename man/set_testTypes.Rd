@@ -6,6 +6,7 @@
 \usage{
 set_testTypes(
   countryStatusRange = TRUE,
+  rangeResolver = TRUE,
   centroidDetection = TRUE,
   humanDetection = TRUE,
   landUse = TRUE,
@@ -18,6 +19,8 @@ set_testTypes(
 }
 \arguments{
 \item{countryStatusRange}{logical. Should this test type be performed?}
+
+\item{rangeResolver}{logical. Should the range status (native, alien, unknown) of the records be resolved? (occTest 2.1)}
 
 \item{centroidDetection}{logical. Should this test type be performed?}
 

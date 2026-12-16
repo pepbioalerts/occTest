@@ -225,9 +225,10 @@
       #(occTest 2.0) also drop the new optional spatial inputs to save memory (same as in occTest())
       as$humanDetection$urbanAreas<-NULL
       as$centroidDetection$centroidData<-NULL
+      #(occTest 2.1) drop the reference regions provided by the user (spatial objects). The name of a database is kept
+      if (!is.character (as$rangeResolver$refRegions)) as$rangeResolver$refRegions<-NULL
+      #(occTest 2.1) removed the lines for humanAnalysis and rangeAnalysis: old names of humanDetection and countryStatusRange (see above)
       as$landSurfacePol<-NULL
-      as$humanAnalysis$methodHyperHumanDetection<-NULL
-      as$rangeAnalysis$countries.shapefile<-NULL
     }
     
     
